@@ -1584,7 +1584,7 @@
    "z": 0,
    "rot": 28,
    "tilt": 82,
-   "scale": 2.2
+   "height": 4.5
   },
   {
    "model": "steel_frame_shelves_01",
@@ -1593,7 +1593,7 @@
    "z": 0,
    "rot": 31,
    "tilt": 85,
-   "scale": 2.2
+   "height": 4.5
   },
   {
    "model": "cardboard_box_01",
@@ -1691,14 +1691,16 @@
    "x": 11,
    "y": 17,
    "z": 0,
-   "rot": 90
+   "rot": 90,
+   "height": 2.2
   },
   {
    "model": "steel_frame_shelves_03",
    "x": 11,
    "y": 20,
    "z": 0,
-   "rot": 90
+   "rot": 90,
+   "height": 2.2
   },
   {
    "model": "plastic_crate_01",

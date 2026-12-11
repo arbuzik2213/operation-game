@@ -467,8 +467,14 @@ def build_boxes():
 
 def build_props():
     for p in M.get("props", []):
-        place(p["model"], P(p["x"], p["y"], p.get("z", 0)), -p.get("rot", 0), p.get("scale", 1.0),
-              tilt=p.get("tilt", 0.0))
+        sc = p.get("scale", 1.0)
+        info = load_model(p["model"])
+        if info and p.get("height"):  # точная высота в метрах — у некоторых моделей странный масштаб
+            sc = p["height"] / max(info["size"].z, 1e-3)
+        elif info and max(info["size"]) * sc > 8:
+            print("ВНИМАНИЕ: модель %s огромная (%.1f м), ужимаю до 2 м" % (p["model"], max(info["size"])), flush=True)
+            sc = 2.0 / max(info["size"])
+        place(p["model"], P(p["x"], p["y"], p.get("z", 0)), -p.get("rot", 0), sc, tilt=p.get("tilt", 0.0))
 
 
 def blocked(x, y, pad):
@@ -545,12 +551,15 @@ def build_debris():
 
 
 # ---------------------------------------------------------------- люди и метки
+MB_K = 1.7  # поверхность метабола ~0.58 радиуса при threshold 0.6 — компенсируем
+
+
 def _cap(mb, a, b, r):
     """Капсула метабола между точками a и b."""
     a, b = Vector(a), Vector(b)
     el = mb.elements.new(type="CAPSULE")
     el.co = (a + b) / 2
-    el.radius = r
+    el.radius = r * MB_K
     el.size_x = max((b - a).length / 2, 0.001)
     el.rotation = Vector((1, 0, 0)).rotation_difference((b - a).normalized())
     return el
@@ -558,7 +567,7 @@ def _cap(mb, a, b, r):
 
 def _ell(mb, co, r, sx, sy, sz):
     el = mb.elements.new(type="ELLIPSOID")
-    el.co = co; el.radius = r
+    el.co = co; el.radius = r * MB_K
     el.size_x, el.size_y, el.size_z = sx, sy, sz
     return el
 
@@ -572,7 +581,7 @@ def human(name, base, yaw_plan, pose, cloth, col):
         _ell(mb, (0, 0, hip + 0.05), 0.2, 0.8, 1.0, 0.7)               # таз
         _ell(mb, (-0.02, 0, hip + 0.38), 0.24, 0.65, 0.95, 1.2)         # корпус
         _cap(mb, (-0.02, 0, hip + 0.62), (0.0, 0, hip + 0.72), 0.07)    # шея
-        el = mb.elements.new(type="BALL"); el.co = (0.04, 0, hip + 0.83); el.radius = 0.15  # голова (наклонена)
+        el = mb.elements.new(type="BALL"); el.co = (0.04, 0, hip + 0.83); el.radius = 0.12 * MB_K  # голова (наклонена)
         for sd in (1, -1):
             _cap(mb, (0, sd * 0.1, hip), (0.45, sd * 0.11, hip + 0.02), 0.085)        # бедро
             _cap(mb, (0.45, sd * 0.11, hip), (0.47, sd * 0.12, 0.08), 0.065)          # голень
@@ -583,7 +592,7 @@ def human(name, base, yaw_plan, pose, cloth, col):
         _ell(mb, (0, 0, 0.98), 0.2, 0.75, 1.0, 0.75)                     # таз
         _ell(mb, (0, 0, 1.3), 0.25, 0.7, 1.0, 1.15)                      # корпус
         _cap(mb, (0, 0, 1.5), (0, 0, 1.58), 0.075)                       # шея
-        el = mb.elements.new(type="BALL"); el.co = (0.01, 0, 1.7); el.radius = 0.155
+        el = mb.elements.new(type="BALL"); el.co = (0.01, 0, 1.7); el.radius = 0.12 * MB_K
         for sd in (1, -1):
             _cap(mb, (0, sd * 0.1, 0.95), (0.03, sd * 0.12, 0.5), 0.095)  # бедро
             _cap(mb, (0.03, sd * 0.12, 0.5), (-0.01, sd * 0.13, 0.1), 0.07)  # голень

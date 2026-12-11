@@ -110,7 +110,10 @@ jobs:
         run: |
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
+          cp -r Renders /tmp/new_renders
+          git fetch -q origin main
+          git reset -q --hard origin/main
+          mkdir -p Renders && cp -r /tmp/new_renders/. Renders/
           git add Renders
           git commit -m "Renders [skip ci]" || echo "nothing to commit"
-          git pull --rebase
-          git push
+          git push origin HEAD:main
