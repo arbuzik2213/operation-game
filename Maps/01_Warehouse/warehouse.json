@@ -1,0 +1,1347 @@
+{
+ "name": "Warehouse",
+ "title": "Заброшенный склад — освобождение заложников",
+ "level_path": "/Game/Maps/Warehouse",
+ "time_of_day": "night",
+ "site": [
+  0,
+  0,
+  90,
+  72
+ ],
+ "floors": [
+  {
+   "name": "Ground",
+   "x": -10,
+   "y": -10,
+   "w": 110,
+   "d": 92,
+   "z": 0,
+   "t": 0.3,
+   "mat": "asphalt"
+  },
+  {
+   "name": "HallFloor",
+   "x": 10,
+   "y": 10,
+   "w": 60,
+   "d": 40,
+   "z": 0.05,
+   "t": 0.1,
+   "mat": "concrete"
+  },
+  {
+   "name": "Office2F",
+   "x": 50,
+   "y": 10,
+   "w": 20,
+   "d": 15,
+   "z": 3.6,
+   "t": 0.25,
+   "mat": "concrete"
+  },
+  {
+   "name": "Catwalk",
+   "x": 44,
+   "y": 10,
+   "w": 6,
+   "d": 15,
+   "z": 3.6,
+   "t": 0.15,
+   "mat": "metal"
+  },
+  {
+   "name": "LoadingDock",
+   "x": 16,
+   "y": 50,
+   "w": 28,
+   "d": 4,
+   "z": 0.15,
+   "t": 0.15,
+   "mat": "concrete"
+  },
+  {
+   "name": "Roof_A",
+   "x": 10,
+   "y": 10,
+   "w": 60,
+   "d": 10,
+   "z": 10.3,
+   "t": 0.3,
+   "mat": "metal"
+  },
+  {
+   "name": "Roof_B",
+   "x": 10,
+   "y": 22,
+   "w": 60,
+   "d": 12,
+   "z": 10.3,
+   "t": 0.3,
+   "mat": "metal"
+  },
+  {
+   "name": "Roof_C",
+   "x": 10,
+   "y": 36,
+   "w": 32,
+   "d": 14,
+   "z": 10.3,
+   "t": 0.3,
+   "mat": "metal"
+  },
+  {
+   "name": "Roof_D",
+   "x": 48,
+   "y": 36,
+   "w": 22,
+   "d": 14,
+   "z": 10.3,
+   "t": 0.3,
+   "mat": "metal"
+  }
+ ],
+ "walls": [
+  {
+   "name": "Hall_S",
+   "a": [
+    10,
+    50
+   ],
+   "b": [
+    70,
+    50
+   ],
+   "h": 10,
+   "t": 0.4,
+   "z": 0,
+   "mat": "brick",
+   "openings": [
+    {
+     "at": 8,
+     "w": 5,
+     "bottom": 0,
+     "top": 5,
+     "kind": "roller_broken"
+    },
+    {
+     "at": 23,
+     "w": 5,
+     "bottom": 0,
+     "top": 5,
+     "kind": "roller_closed_breach"
+    },
+    {
+     "at": 45,
+     "w": 1.2,
+     "bottom": 0,
+     "top": 2.2,
+     "kind": "door"
+    },
+    {
+     "at": 2,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window_broken"
+    },
+    {
+     "at": 34,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window_broken"
+    },
+    {
+     "at": 52,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Hall_N",
+   "a": [
+    10,
+    10
+   ],
+   "b": [
+    70,
+    10
+   ],
+   "h": 10,
+   "t": 0.4,
+   "z": 0,
+   "mat": "brick",
+   "openings": [
+    {
+     "at": 18,
+     "w": 1.2,
+     "bottom": 0,
+     "top": 2.2,
+     "kind": "door_fire_exit"
+    },
+    {
+     "at": 30,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window_broken"
+    }
+   ]
+  },
+  {
+   "name": "Hall_W",
+   "a": [
+    10,
+    10
+   ],
+   "b": [
+    10,
+    50
+   ],
+   "h": 10,
+   "t": 0.4,
+   "z": 0,
+   "mat": "brick",
+   "openings": [
+    {
+     "at": 18,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window_broken"
+    },
+    {
+     "at": 30,
+     "w": 3,
+     "bottom": 6,
+     "top": 8,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Hall_E",
+   "a": [
+    70,
+    10
+   ],
+   "b": [
+    70,
+    50
+   ],
+   "h": 10,
+   "t": 0.4,
+   "z": 0,
+   "mat": "brick",
+   "openings": [
+    {
+     "at": 21,
+     "w": 1.2,
+     "bottom": 0,
+     "top": 2.2,
+     "kind": "door"
+    },
+    {
+     "at": 5,
+     "w": 2,
+     "bottom": 4.8,
+     "top": 6.2,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Office_W_1F",
+   "a": [
+    50,
+    10
+   ],
+   "b": [
+    50,
+    25
+   ],
+   "h": 3.6,
+   "t": 0.2,
+   "z": 0,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 10,
+     "w": 1,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door"
+    },
+    {
+     "at": 3,
+     "w": 2,
+     "bottom": 1,
+     "top": 2.2,
+     "kind": "window_broken"
+    }
+   ]
+  },
+  {
+   "name": "Office_S_1F",
+   "a": [
+    50,
+    25
+   ],
+   "b": [
+    70,
+    25
+   ],
+   "h": 3.6,
+   "t": 0.2,
+   "z": 0,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 4,
+     "w": 1,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door"
+    },
+    {
+     "at": 12,
+     "w": 3,
+     "bottom": 1,
+     "top": 2.2,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Office_Mid_1F",
+   "a": [
+    60,
+    10
+   ],
+   "b": [
+    60,
+    25
+   ],
+   "h": 3.6,
+   "t": 0.15,
+   "z": 0,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 8,
+     "w": 1,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door"
+    }
+   ]
+  },
+  {
+   "name": "Office_W_2F",
+   "a": [
+    50,
+    10
+   ],
+   "b": [
+    50,
+    25
+   ],
+   "h": 3.2,
+   "t": 0.2,
+   "z": 3.6,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 10.5,
+     "w": 1,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door"
+    },
+    {
+     "at": 3,
+     "w": 3,
+     "bottom": 1,
+     "top": 2.2,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Office_S_2F",
+   "a": [
+    50,
+    25
+   ],
+   "b": [
+    70,
+    25
+   ],
+   "h": 3.2,
+   "t": 0.2,
+   "z": 3.6,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 4,
+     "w": 3,
+     "bottom": 1,
+     "top": 2.2,
+     "kind": "window_broken"
+    },
+    {
+     "at": 13,
+     "w": 3,
+     "bottom": 1,
+     "top": 2.2,
+     "kind": "window"
+    }
+   ]
+  },
+  {
+   "name": "Office_Mid_2F",
+   "a": [
+    60,
+    10
+   ],
+   "b": [
+    60,
+    25
+   ],
+   "h": 3.2,
+   "t": 0.15,
+   "z": 3.6,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 11,
+     "w": 1,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door_locked"
+    }
+   ]
+  },
+  {
+   "name": "Office_Toilet_2F",
+   "a": [
+    55,
+    10
+   ],
+   "b": [
+    55,
+    15
+   ],
+   "h": 3.2,
+   "t": 0.15,
+   "z": 3.6,
+   "mat": "plaster",
+   "openings": [
+    {
+     "at": 3.5,
+     "w": 0.9,
+     "bottom": 0,
+     "top": 2.1,
+     "kind": "door"
+    }
+   ]
+  },
+  {
+   "name": "Office_Toilet_2F_S",
+   "a": [
+    50,
+    15
+   ],
+   "b": [
+    55,
+    15
+   ],
+   "h": 3.2,
+   "t": 0.15,
+   "z": 3.6,
+   "mat": "plaster",
+   "openings": []
+  },
+  {
+   "name": "Cold_E",
+   "a": [
+    25,
+    10
+   ],
+   "b": [
+    25,
+    22
+   ],
+   "h": 4,
+   "t": 0.3,
+   "z": 0,
+   "mat": "panel",
+   "openings": []
+  },
+  {
+   "name": "Cold_S",
+   "a": [
+    10,
+    22
+   ],
+   "b": [
+    25,
+    22
+   ],
+   "h": 4,
+   "t": 0.3,
+   "z": 0,
+   "mat": "panel",
+   "openings": [
+    {
+     "at": 8,
+     "w": 2,
+     "bottom": 0,
+     "top": 2.5,
+     "kind": "door_heavy"
+    }
+   ]
+  },
+  {
+   "name": "Fence_S_W",
+   "a": [
+    0,
+    72
+   ],
+   "b": [
+    38,
+    72
+   ],
+   "h": 2.5,
+   "t": 0.1,
+   "z": 0,
+   "mat": "fence",
+   "openings": []
+  },
+  {
+   "name": "Fence_S_E",
+   "a": [
+    48,
+    72
+   ],
+   "b": [
+    90,
+    72
+   ],
+   "h": 2.5,
+   "t": 0.1,
+   "z": 0,
+   "mat": "fence",
+   "openings": []
+  },
+  {
+   "name": "Fence_N",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    90,
+    0
+   ],
+   "h": 2.5,
+   "t": 0.1,
+   "z": 0,
+   "mat": "fence",
+   "openings": []
+  },
+  {
+   "name": "Fence_W",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    72
+   ],
+   "h": 2.5,
+   "t": 0.1,
+   "z": 0,
+   "mat": "fence",
+   "openings": [
+    {
+     "at": 30,
+     "w": 3,
+     "bottom": 0,
+     "top": 2.5,
+     "kind": "fence_hole"
+    }
+   ]
+  },
+  {
+   "name": "Fence_E",
+   "a": [
+    90,
+    0
+   ],
+   "b": [
+    90,
+    72
+   ],
+   "h": 2.5,
+   "t": 0.1,
+   "z": 0,
+   "mat": "fence",
+   "openings": []
+  },
+  {
+   "name": "Rail_Catwalk_W",
+   "a": [
+    44,
+    10
+   ],
+   "b": [
+    44,
+    25
+   ],
+   "h": 1.1,
+   "t": 0.05,
+   "z": 3.6,
+   "mat": "metal",
+   "openings": []
+  },
+  {
+   "name": "Rail_Catwalk_S",
+   "a": [
+    44,
+    25
+   ],
+   "b": [
+    50,
+    25
+   ],
+   "h": 1.1,
+   "t": 0.05,
+   "z": 3.6,
+   "mat": "metal",
+   "openings": [
+    {
+     "at": 0,
+     "w": 2,
+     "bottom": 0,
+     "top": 1.1,
+     "kind": "stairs_exit"
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "name": "Stairs_Catwalk",
+   "x": 44,
+   "y": 25,
+   "w": 2,
+   "len": 8,
+   "dir": "south",
+   "z0": 0,
+   "z1": 3.6,
+   "mat": "metal"
+  }
+ ],
+ "boxes": [
+  {
+   "name": "Rack_1",
+   "x": 14,
+   "y": 26,
+   "w": 1.2,
+   "d": 16,
+   "h": 5,
+   "mat": "rack"
+  },
+  {
+   "name": "Rack_2",
+   "x": 19,
+   "y": 26,
+   "w": 1.2,
+   "d": 16,
+   "h": 5,
+   "mat": "rack"
+  },
+  {
+   "name": "Rack_3_fallen",
+   "x": 23.5,
+   "y": 29,
+   "w": 1.2,
+   "d": 16,
+   "h": 1.4,
+   "rot": 28,
+   "mat": "rack"
+  },
+  {
+   "name": "Rack_4",
+   "x": 31,
+   "y": 26,
+   "w": 1.2,
+   "d": 16,
+   "h": 5,
+   "mat": "rack"
+  },
+  {
+   "name": "Rack_5",
+   "x": 36,
+   "y": 26,
+   "w": 1.2,
+   "d": 10,
+   "h": 5,
+   "mat": "rack"
+  },
+  {
+   "name": "Crates_A",
+   "x": 40,
+   "y": 40,
+   "w": 2.4,
+   "d": 1.2,
+   "h": 1.2,
+   "mat": "wood"
+  },
+  {
+   "name": "Crates_A2",
+   "x": 40.4,
+   "y": 40.1,
+   "w": 1.2,
+   "d": 1.0,
+   "h": 1.0,
+   "z": 1.2,
+   "mat": "wood"
+  },
+  {
+   "name": "Crates_B",
+   "x": 28,
+   "y": 44,
+   "w": 1.2,
+   "d": 1.2,
+   "h": 1.0,
+   "rot": 15,
+   "mat": "wood"
+  },
+  {
+   "name": "Pallets",
+   "x": 45,
+   "y": 45,
+   "w": 1.2,
+   "d": 1.0,
+   "h": 0.6,
+   "mat": "wood"
+  },
+  {
+   "name": "Barrels",
+   "x": 12,
+   "y": 44,
+   "w": 2,
+   "d": 1.4,
+   "h": 1.0,
+   "mat": "barrel"
+  },
+  {
+   "name": "Forklift",
+   "x": 46,
+   "y": 32,
+   "w": 1.2,
+   "d": 2.8,
+   "h": 2.2,
+   "rot": -20,
+   "mat": "yellow"
+  },
+  {
+   "name": "Van_Inside",
+   "x": 55,
+   "y": 38,
+   "w": 2.1,
+   "d": 5.2,
+   "h": 2.4,
+   "rot": 90,
+   "mat": "vehicle"
+  },
+  {
+   "name": "Table_Hall",
+   "x": 41,
+   "y": 20,
+   "w": 2,
+   "d": 1,
+   "h": 0.8,
+   "mat": "wood"
+  },
+  {
+   "name": "Mattresses",
+   "x": 30,
+   "y": 13,
+   "w": 4,
+   "d": 2,
+   "h": 0.3,
+   "mat": "fabric"
+  },
+  {
+   "name": "Generator",
+   "x": 63,
+   "y": 44,
+   "w": 2,
+   "d": 1.2,
+   "h": 1.4,
+   "mat": "yellow"
+  },
+  {
+   "name": "Desk_1F_A",
+   "x": 52,
+   "y": 12,
+   "w": 1.6,
+   "d": 0.8,
+   "h": 0.75,
+   "mat": "wood"
+  },
+  {
+   "name": "Desk_1F_B",
+   "x": 64,
+   "y": 13,
+   "w": 1.6,
+   "d": 0.8,
+   "h": 0.75,
+   "rot": 30,
+   "mat": "wood"
+  },
+  {
+   "name": "Lockers_1F",
+   "x": 68.5,
+   "y": 18,
+   "w": 0.6,
+   "d": 3,
+   "h": 2,
+   "mat": "metal"
+  },
+  {
+   "name": "Desk_2F_Guard",
+   "x": 56,
+   "y": 19,
+   "w": 1.6,
+   "d": 0.8,
+   "h": 0.75,
+   "z": 3.6,
+   "mat": "wood"
+  },
+  {
+   "name": "Sofa_2F",
+   "x": 51,
+   "y": 22.5,
+   "w": 2.2,
+   "d": 0.9,
+   "h": 0.8,
+   "z": 3.6,
+   "mat": "fabric"
+  },
+  {
+   "name": "Shelf_2F",
+   "x": 68.8,
+   "y": 11,
+   "w": 0.6,
+   "d": 2.5,
+   "h": 2,
+   "z": 3.6,
+   "mat": "metal"
+  },
+  {
+   "name": "Container_1",
+   "x": 4,
+   "y": 54,
+   "w": 12.2,
+   "d": 2.44,
+   "h": 2.6,
+   "mat": "container_red"
+  },
+  {
+   "name": "Container_1b",
+   "x": 4,
+   "y": 54,
+   "w": 12.2,
+   "d": 2.44,
+   "h": 2.6,
+   "z": 2.6,
+   "mat": "container_blue"
+  },
+  {
+   "name": "Container_2",
+   "x": 4,
+   "y": 58,
+   "w": 12.2,
+   "d": 2.44,
+   "h": 2.6,
+   "mat": "container_blue"
+  },
+  {
+   "name": "Container_3",
+   "x": 56,
+   "y": 58,
+   "w": 12.2,
+   "d": 2.44,
+   "h": 2.6,
+   "rot": 12,
+   "mat": "container_green"
+  },
+  {
+   "name": "Container_4",
+   "x": 76,
+   "y": 14,
+   "w": 2.44,
+   "d": 12.2,
+   "h": 2.6,
+   "mat": "container_red"
+  },
+  {
+   "name": "Container_5",
+   "x": 79.5,
+   "y": 14,
+   "w": 2.44,
+   "d": 12.2,
+   "h": 2.6,
+   "mat": "container_green"
+  },
+  {
+   "name": "Container_5b",
+   "x": 79.5,
+   "y": 14,
+   "w": 2.44,
+   "d": 12.2,
+   "h": 2.6,
+   "z": 2.6,
+   "mat": "container_red"
+  },
+  {
+   "name": "Truck",
+   "x": 26,
+   "y": 58,
+   "w": 2.5,
+   "d": 9,
+   "h": 3.6,
+   "rot": 80,
+   "mat": "vehicle"
+  },
+  {
+   "name": "Car_Wreck",
+   "x": 74,
+   "y": 40,
+   "w": 1.8,
+   "d": 4.5,
+   "h": 1.4,
+   "rot": -35,
+   "mat": "vehicle"
+  },
+  {
+   "name": "Dumpster",
+   "x": 72,
+   "y": 36,
+   "w": 1.8,
+   "d": 1.2,
+   "h": 1.3,
+   "mat": "container_green"
+  },
+  {
+   "name": "Guard_Booth",
+   "x": 50,
+   "y": 66,
+   "w": 2.5,
+   "d": 2.5,
+   "h": 2.6,
+   "mat": "plaster"
+  }
+ ],
+ "spawns": [
+  {
+   "type": "player",
+   "x": 43,
+   "y": 76,
+   "z": 0,
+   "yaw": -90,
+   "note": "Старт штурмовой группы, за воротами"
+  },
+  {
+   "type": "squad",
+   "x": 41,
+   "y": 77,
+   "z": 0,
+   "yaw": -90,
+   "note": "Напарник 1"
+  },
+  {
+   "type": "squad",
+   "x": 45,
+   "y": 77,
+   "z": 0,
+   "yaw": -90,
+   "note": "Напарник 2"
+  },
+  {
+   "type": "squad",
+   "x": -3,
+   "y": 31,
+   "z": 0,
+   "yaw": 0,
+   "note": "Альтернативный вход: дыра в заборе"
+  },
+  {
+   "type": "enemy",
+   "x": 48,
+   "y": 62,
+   "z": 0,
+   "yaw": 90,
+   "note": "Часовой у будки"
+  },
+  {
+   "type": "enemy",
+   "x": 73,
+   "y": 30.5,
+   "z": 0,
+   "yaw": 0,
+   "note": "Курит у бокового входа"
+  },
+  {
+   "type": "enemy",
+   "x": 21,
+   "y": 52,
+   "z": 0.15,
+   "yaw": -90,
+   "note": "У сломанных ворот на рампе"
+  },
+  {
+   "type": "enemy",
+   "x": 26,
+   "y": 38,
+   "z": 0,
+   "yaw": 90,
+   "note": "Между стеллажами"
+  },
+  {
+   "type": "enemy",
+   "x": 42,
+   "y": 21.5,
+   "z": 0,
+   "yaw": 180,
+   "note": "У стола в зале"
+  },
+  {
+   "type": "enemy",
+   "x": 47,
+   "y": 14,
+   "z": 3.6,
+   "yaw": 90,
+   "note": "Снайпер на мостике, видит весь зал"
+  },
+  {
+   "type": "enemy",
+   "x": 55,
+   "y": 21,
+   "z": 0,
+   "yaw": 90,
+   "note": "Офис 1 этаж"
+  },
+  {
+   "type": "enemy",
+   "x": 57,
+   "y": 22,
+   "z": 3.6,
+   "yaw": 0,
+   "note": "Охрана заложников, 2 этаж"
+  },
+  {
+   "type": "enemy",
+   "x": 66,
+   "y": 21,
+   "z": 3.6,
+   "yaw": -90,
+   "note": "Лидер — рядом с заложниками"
+  },
+  {
+   "type": "enemy",
+   "x": 17,
+   "y": 26,
+   "z": 0,
+   "yaw": 90,
+   "note": "Охрана холодильника"
+  },
+  {
+   "type": "hostage",
+   "x": 64,
+   "y": 13,
+   "z": 3.6,
+   "yaw": 90,
+   "note": "Заложник 1 (связан)"
+  },
+  {
+   "type": "hostage",
+   "x": 67,
+   "y": 14,
+   "z": 3.6,
+   "yaw": 120,
+   "note": "Заложник 2 (связан)"
+  },
+  {
+   "type": "hostage",
+   "x": 13,
+   "y": 13,
+   "z": 0,
+   "yaw": 45,
+   "note": "Заложник 3 в холодильнике"
+  },
+  {
+   "type": "objective",
+   "x": 62,
+   "y": 16,
+   "z": 3.6,
+   "yaw": 0,
+   "note": "Бомба с таймером"
+  }
+ ],
+ "lights": [
+  {
+   "x": 20,
+   "y": 35,
+   "z": 8,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "radius": 18,
+   "flicker": true,
+   "power": 400
+  },
+  {
+   "x": 41,
+   "y": 21,
+   "z": 2.5,
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "radius": 8,
+   "note": "переноска на столе",
+   "power": 150
+  },
+  {
+   "x": 55,
+   "y": 17,
+   "z": 3.3,
+   "color": [
+    0.8,
+    0.9,
+    1.0
+   ],
+   "radius": 7,
+   "flicker": true,
+   "power": 80
+  },
+  {
+   "x": 65,
+   "y": 17,
+   "z": 6.5,
+   "color": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "radius": 8,
+   "power": 120
+  },
+  {
+   "x": 49,
+   "y": 51,
+   "z": 6,
+   "color": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "radius": 25,
+   "note": "натриевый фонарь у входа",
+   "power": 2500
+  },
+  {
+   "x": 75,
+   "y": 30,
+   "z": 5,
+   "color": [
+    1.0,
+    0.6,
+    0.3
+   ],
+   "radius": 20,
+   "power": 1800
+  },
+  {
+   "x": 17,
+   "y": 16,
+   "z": 3.6,
+   "color": [
+    0.6,
+    0.8,
+    1.0
+   ],
+   "radius": 6,
+   "flicker": true,
+   "power": 60
+  }
+ ],
+ "zones": [
+  {
+   "x": 10,
+   "y": 25,
+   "w": 34,
+   "d": 25,
+   "label": "Главный зал"
+  },
+  {
+   "x": 10,
+   "y": 10,
+   "w": 15,
+   "d": 12,
+   "label": "Холодильник"
+  },
+  {
+   "x": 50,
+   "y": 7,
+   "w": 20,
+   "d": 0,
+   "label": "Офис"
+  },
+  {
+   "x": 0,
+   "y": 50,
+   "w": 90,
+   "d": 22,
+   "label": "Двор"
+  },
+  {
+   "x": 72,
+   "y": 0,
+   "w": 18,
+   "d": 50,
+   "label": "Задний двор"
+  }
+ ],
+ "cameras": [
+  {
+   "name": "01_overview",
+   "pos": [
+    95,
+    95,
+    55
+   ],
+   "look": [
+    42,
+    32,
+    0
+   ],
+   "lens": 24,
+   "hide_roof": true,
+   "exposure": 2.0
+  },
+  {
+   "name": "02_top",
+   "pos": [
+    45,
+    36,
+    80
+   ],
+   "look": [
+    45,
+    36.01,
+    0
+   ],
+   "ortho": 100,
+   "hide_roof": true,
+   "exposure": 2.0
+  },
+  {
+   "name": "03_gate_start",
+   "pos": [
+    43,
+    76,
+    1.7
+   ],
+   "look": [
+    40,
+    50,
+    3
+   ],
+   "lens": 16
+  },
+  {
+   "name": "04_hall_from_door",
+   "pos": [
+    20.5,
+    48.5,
+    1.7
+   ],
+   "look": [
+    40,
+    18,
+    2.5
+   ],
+   "lens": 16
+  },
+  {
+   "name": "05_catwalk_sniper",
+   "pos": [
+    47.5,
+    13,
+    5.3
+   ],
+   "look": [
+    25,
+    40,
+    0.5
+   ],
+   "lens": 16
+  },
+  {
+   "name": "06_hostage_room",
+   "pos": [
+    60.8,
+    23.6,
+    5.3
+   ],
+   "look": [
+    66,
+    13,
+    4.0
+   ],
+   "lens": 14
+  },
+  {
+   "name": "07_cold_storage",
+   "pos": [
+    18,
+    20.5,
+    1.6
+   ],
+   "look": [
+    12,
+    12,
+    1
+   ],
+   "lens": 14
+  },
+  {
+   "name": "08_backyard",
+   "pos": [
+    86,
+    46,
+    1.7
+   ],
+   "look": [
+    70,
+    26,
+    2
+   ],
+   "lens": 16
+  }
+ ]
+}

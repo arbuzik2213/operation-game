@@ -1,0 +1,66 @@
+name: Render maps
+
+on:
+  push:
+    paths:
+      - "Maps/**.json"
+      - "Tools/render_map_blender.py"
+      - ".github/workflows/render-maps.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-maps
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Blender
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-4.2.3
+
+      - name: Install Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir blender
+          curl -sL "$BLENDER_URL" | tar -xJ -C blender --strip-components=1
+
+      - name: System libs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+
+      - name: Render every map
+        run: |
+          for json in Maps/*/*.json; do
+            dir=$(dirname "$json"); name=$(basename "$dir")
+            echo "::group::$name"
+            ./blender/blender -b --factory-startup -P Tools/render_map_blender.py -- "$json" "Renders/$name" 64
+            echo "::endgroup::"
+          done
+
+      - name: Upload renders (zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: renders
+          path: Renders/
+
+      - name: Commit renders to repo
+        run: |
+          rm -f Renders/*/map.blend Renders/*/map.blend1
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git add Renders
+          git commit -m "Renders [skip ci]" || echo "nothing to commit"
+          git pull --rebase
+          git push
