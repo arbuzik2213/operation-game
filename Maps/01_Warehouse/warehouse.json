@@ -694,16 +694,6 @@
    "fit": "array"
   },
   {
-   "name": "Rack_3_fallen",
-   "x": 23.5,
-   "y": 29,
-   "w": 1.2,
-   "d": 16,
-   "h": 1.4,
-   "rot": 28,
-   "mat": "rack"
-  },
-  {
    "name": "Rack_4",
    "x": 31,
    "y": 26,
@@ -779,16 +769,6 @@
    "mat": "barrel",
    "model": "Barrel_01",
    "fit": "array"
-  },
-  {
-   "name": "Forklift",
-   "x": 46,
-   "y": 32,
-   "w": 1.2,
-   "d": 2.8,
-   "h": 2.2,
-   "rot": -20,
-   "mat": "yellow"
   },
   {
    "name": "Van_Inside",
@@ -1086,7 +1066,7 @@
   {
    "type": "enemy",
    "x": 47,
-   "y": 14,
+   "y": 16,
    "z": 3.6,
    "yaw": 90,
    "note": "Снайпер на мостике, видит весь зал"
@@ -1376,8 +1356,8 @@
   {
    "name": "05_catwalk_sniper",
    "pos": [
-    47.5,
-    12.2,
+    45.5,
+    11.2,
     5.05
    ],
    "look": [
@@ -1594,6 +1574,185 @@
    "model": "old_bed_frame",
    "x": 31,
    "y": 13.5,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "model": "steel_frame_shelves_01",
+   "x": 24.5,
+   "y": 31,
+   "z": 0,
+   "rot": 28,
+   "tilt": 82,
+   "scale": 2.2
+  },
+  {
+   "model": "steel_frame_shelves_01",
+   "x": 26.5,
+   "y": 35.5,
+   "z": 0,
+   "rot": 31,
+   "tilt": 85,
+   "scale": 2.2
+  },
+  {
+   "model": "cardboard_box_01",
+   "x": 25.5,
+   "y": 30,
+   "z": 0,
+   "rot": 12
+  },
+  {
+   "model": "cardboard_box_01",
+   "x": 27.2,
+   "y": 34,
+   "z": 0,
+   "rot": 70
+  },
+  {
+   "model": "industrial_storage_cart",
+   "x": 46.5,
+   "y": 32,
+   "z": 0,
+   "rot": -20
+  },
+  {
+   "model": "tool_cart",
+   "x": 47.5,
+   "y": 36,
+   "z": 0,
+   "rot": 15
+  },
+  {
+   "model": "metal_jerrycan_green",
+   "x": 62.5,
+   "y": 15.5,
+   "z": 3.6,
+   "rot": 30
+  },
+  {
+   "model": "propane_tank",
+   "x": 61.5,
+   "y": 17,
+   "z": 3.6,
+   "rot": 0
+  },
+  {
+   "model": "plastic_crate_01",
+   "x": 68.8,
+   "y": 22.8,
+   "z": 3.6,
+   "rot": 5
+  },
+  {
+   "model": "plastic_crate_02",
+   "x": 68.6,
+   "y": 21.6,
+   "z": 3.6,
+   "rot": -8
+  },
+  {
+   "model": "plastic_bottle_gallon",
+   "x": 67.8,
+   "y": 23.4,
+   "z": 3.6,
+   "rot": 0
+  },
+  {
+   "model": "trashbag",
+   "x": 61,
+   "y": 11,
+   "z": 3.6,
+   "rot": 40
+  },
+  {
+   "model": "old_bed_frame",
+   "x": 66,
+   "y": 19.5,
+   "z": 3.6,
+   "rot": 90
+  },
+  {
+   "model": "vintage_radio_transceiver",
+   "x": 56.8,
+   "y": 19.3,
+   "z": 4.35,
+   "rot": 180
+  },
+  {
+   "model": "metal_stool_01",
+   "x": 57,
+   "y": 21,
+   "z": 3.6,
+   "rot": 0
+  },
+  {
+   "model": "steel_frame_shelves_03",
+   "x": 11,
+   "y": 17,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "model": "steel_frame_shelves_03",
+   "x": 11,
+   "y": 20,
+   "z": 0,
+   "rot": 90
+  },
+  {
+   "model": "plastic_crate_01",
+   "x": 21,
+   "y": 12,
+   "z": 0,
+   "rot": 10
+  },
+  {
+   "model": "plastic_crate_03",
+   "x": 22.5,
+   "y": 12.5,
+   "z": 0,
+   "rot": -5
+  },
+  {
+   "model": "plastic_crate_02",
+   "x": 21.5,
+   "y": 13.6,
+   "z": 0,
+   "rot": 20
+  },
+  {
+   "model": "industrial_pastic_container",
+   "x": 23,
+   "y": 17,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "model": "metal_stool_01",
+   "x": 15,
+   "y": 15,
+   "z": 0,
+   "rot": 0
+  },
+  {
+   "model": "office_notepads",
+   "x": 52.6,
+   "y": 12.3,
+   "z": 0.75,
+   "rot": 0
+  },
+  {
+   "model": "cardboard_box_01",
+   "x": 58,
+   "y": 23.5,
+   "z": 0,
+   "rot": 15
+  },
+  {
+   "model": "metal_trash_can",
+   "x": 53,
+   "y": 23.8,
    "z": 0,
    "rot": 0
   }

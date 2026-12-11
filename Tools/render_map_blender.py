@@ -411,7 +411,7 @@ def load_model(name):
     return info
 
 
-def place(name, loc, rot_deg, scale=1.0, col=None):
+def place(name, loc, rot_deg, scale=1.0, col=None, tilt=0.0):
     info = load_model(name)
     if not info:
         return None
@@ -419,7 +419,9 @@ def place(name, loc, rot_deg, scale=1.0, col=None):
     e.instance_type = "COLLECTION"
     e.instance_collection = info["col"]
     e.location = loc
-    e.rotation_euler = (0, 0, math.radians(rot_deg))
+    e.rotation_euler = (math.radians(tilt), 0, math.radians(rot_deg))
+    if tilt:  # лежащая модель: поднимаем, чтобы не уходила в пол
+        e.location.z += info["size"].y * scale / 2 * math.sin(math.radians(abs(tilt)))
     e.scale = (scale, scale, scale)
     (col or COL_MAP).objects.link(e)
     return e
@@ -465,7 +467,8 @@ def build_boxes():
 
 def build_props():
     for p in M.get("props", []):
-        place(p["model"], P(p["x"], p["y"], p.get("z", 0)), -p.get("rot", 0), p.get("scale", 1.0))
+        place(p["model"], P(p["x"], p["y"], p.get("z", 0)), -p.get("rot", 0), p.get("scale", 1.0),
+              tilt=p.get("tilt", 0.0))
 
 
 def blocked(x, y, pad):
@@ -542,56 +545,100 @@ def build_debris():
 
 
 # ---------------------------------------------------------------- люди и метки
+def _cap(mb, a, b, r):
+    """Капсула метабола между точками a и b."""
+    a, b = Vector(a), Vector(b)
+    el = mb.elements.new(type="CAPSULE")
+    el.co = (a + b) / 2
+    el.radius = r
+    el.size_x = max((b - a).length / 2, 0.001)
+    el.rotation = Vector((1, 0, 0)).rotation_difference((b - a).normalized())
+    return el
+
+
+def _ell(mb, co, r, sx, sy, sz):
+    el = mb.elements.new(type="ELLIPSOID")
+    el.co = co; el.radius = r
+    el.size_x, el.size_y, el.size_z = sx, sy, sz
+    return el
+
+
+def human(name, base, yaw_plan, pose, cloth, col):
+    """Фигура человека из метаболов. Локально: X — вперёд, Y — влево, Z — вверх."""
+    mb = bpy.data.metaballs.new(name)
+    mb.resolution = 0.025; mb.render_resolution = 0.015; mb.threshold = 0.6
+    if pose == "sit":
+        hip = 0.5
+        _ell(mb, (0, 0, hip + 0.05), 0.2, 0.8, 1.0, 0.7)               # таз
+        _ell(mb, (-0.02, 0, hip + 0.38), 0.24, 0.65, 0.95, 1.2)         # корпус
+        _cap(mb, (-0.02, 0, hip + 0.62), (0.0, 0, hip + 0.72), 0.07)    # шея
+        el = mb.elements.new(type="BALL"); el.co = (0.04, 0, hip + 0.83); el.radius = 0.15  # голова (наклонена)
+        for sd in (1, -1):
+            _cap(mb, (0, sd * 0.1, hip), (0.45, sd * 0.11, hip + 0.02), 0.085)        # бедро
+            _cap(mb, (0.45, sd * 0.11, hip), (0.47, sd * 0.12, 0.08), 0.065)          # голень
+            _ell(mb, (0.53, sd * 0.12, 0.04), 0.09, 1.6, 0.8, 0.6)                    # стопа
+            _cap(mb, (-0.02, sd * 0.2, hip + 0.55), (-0.15, sd * 0.16, hip + 0.3), 0.06)  # руки за спиной
+            _cap(mb, (-0.15, sd * 0.16, hip + 0.3), (-0.2, sd * 0.04, hip + 0.22), 0.05)
+    else:
+        _ell(mb, (0, 0, 0.98), 0.2, 0.75, 1.0, 0.75)                     # таз
+        _ell(mb, (0, 0, 1.3), 0.25, 0.7, 1.0, 1.15)                      # корпус
+        _cap(mb, (0, 0, 1.5), (0, 0, 1.58), 0.075)                       # шея
+        el = mb.elements.new(type="BALL"); el.co = (0.01, 0, 1.7); el.radius = 0.155
+        for sd in (1, -1):
+            _cap(mb, (0, sd * 0.1, 0.95), (0.03, sd * 0.12, 0.5), 0.095)  # бедро
+            _cap(mb, (0.03, sd * 0.12, 0.5), (-0.01, sd * 0.13, 0.1), 0.07)  # голень
+            _ell(mb, (0.06, sd * 0.13, 0.05), 0.09, 1.7, 0.8, 0.6)
+        # руки держат оружие перед собой
+        _cap(mb, (0, 0.22, 1.45), (0.12, 0.2, 1.2), 0.065)
+        _cap(mb, (0.12, 0.2, 1.2), (0.38, 0.03, 1.28), 0.055)
+        _cap(mb, (0, -0.22, 1.45), (0.18, -0.16, 1.25), 0.065)
+        _cap(mb, (0.18, -0.16, 1.25), (0.22, 0.0, 1.22), 0.055)
+    ob = bpy.data.objects.new(name, mb)
+    ob.location = base
+    ob.rotation_euler = (0, 0, math.radians(-yaw_plan))
+    mb.materials.append(cloth)
+    col.objects.link(ob)
+    if pose != "sit":  # автомат и плитник — обычные меши, дочерние к фигуре
+        gun = simple_mat("gun_metal", (0.02, 0.02, 0.02), 0.45, 0.6)
+        vest = simple_mat("plate_carrier", (0.05, 0.055, 0.04), 0.9)
+        parts = [((0.12, 0.0, 1.32), (0.26, 0.42, 0.34), vest),
+                 ((0.42, 0.04, 1.25), (0.75, 0.05, 0.09), gun),
+                 ((0.32, 0.04, 1.17), (0.05, 0.04, 0.14), gun),
+                 ((0.42, 0.04, 1.15), (0.06, 0.03, 0.16), gun),
+                 ((0.12, 0.04, 1.25), (0.22, 0.05, 0.12), gun)]
+        for k, (co, size, mat) in enumerate(parts):
+            p = add_box("%s_part%d" % (name, k), Vector(co), size, 0, mat_obj=mat, col=col, bevel=0.005)
+            p.parent = ob
+    return ob
+
+
 def build_people_and_markers():
-    cloth = {"enemy": simple_mat("cloth_dark", (0.03, 0.03, 0.035), 0.9),
-             "hostage": simple_mat("cloth_light", (0.35, 0.32, 0.28), 0.9),
-             "squad": simple_mat("cloth_police", (0.02, 0.03, 0.06), 0.8),
-             "player": simple_mat("cloth_police", (0.02, 0.03, 0.06), 0.8)}
-    skin = simple_mat("skin", (0.45, 0.3, 0.22), 0.6)
-
-    def cyl(name, loc, r, h, mat, col):
-        bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=16, location=loc)
-        ob = bpy.context.active_object; ob.name = name
-        for c in list(ob.users_collection):
-            c.objects.unlink(ob)
-        col.objects.link(ob); ob.data.materials.append(mat)
-        bpy.ops.object.shade_smooth()
-        return ob
-
-    def sphere(name, loc, r, mat, col):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=16, ring_count=8)
-        ob = bpy.context.active_object; ob.name = name
-        for c in list(ob.users_collection):
-            c.objects.unlink(ob)
-        col.objects.link(ob); ob.data.materials.append(mat)
-        return ob
-
+    cloth = {"enemy": simple_mat("cloth_dark", (0.025, 0.025, 0.028), 0.95),
+             "hostage": simple_mat("cloth_light", (0.32, 0.29, 0.25), 0.95),
+             "squad": simple_mat("cloth_police", (0.015, 0.02, 0.045), 0.85),
+             "player": simple_mat("cloth_police", (0.015, 0.02, 0.045), 0.85)}
     for i, s in enumerate(M.get("spawns", []), 1):
         t = s["type"]
         base = P(s["x"], s["y"], s["z"])
-        # метка для обзорных кадров
         if t == "objective":
             add_box("Bomb", base + Vector((0, 0, 0.15)), (0.5, 0.35, 0.3), 0,
-                    mat_obj=simple_mat("bomb", (0.15, 0.15, 0.1), 0.5, emit=0), col=COL_PEOPLE)
+                    mat_obj=simple_mat("bomb", (0.12, 0.12, 0.08), 0.5), col=COL_PEOPLE)
+            add_box("BombLED", base + Vector((0.1, -0.18, 0.25)), (0.06, 0.01, 0.03), 0,
+                    mat_obj=simple_mat("led", (1, 0.05, 0.02), emit=40), col=COL_PEOPLE, bevel=0)
             add_box("BombMark", base + Vector((0, 0, 0.15)), (0.5, 0.35, 0.3), 0,
                     mat_obj=simple_mat("m_obj", SPAWN_COL[t], emit=3), col=COL_MARK)
             continue
         mk = simple_mat("m_" + t, SPAWN_COL[t], emit=3)
         h = 1.0 if t == "hostage" else 1.8
-        cyl("%02d_%s" % (i, t), base + Vector((0, 0, h / 2)), 0.25, h, mk, COL_MARK)
-        # манекен для кадров от первого лица
-        cm = cloth.get(t, cloth["enemy"])
-        if t == "hostage":  # сидит на стуле
-            cyl("H%02d_torso" % i, base + Vector((0, 0, 0.8)), 0.17, 0.6, cm, COL_PEOPLE)
-            sphere("H%02d_head" % i, base + Vector((0, 0, 1.22)), 0.11, skin, COL_PEOPLE)
-            a = math.radians(-s.get("yaw", 0))
-            fwd = Vector((math.cos(a), math.sin(a), 0))
-            leg = cyl("H%02d_legs" % i, base + fwd * 0.25 + Vector((0, 0, 0.48)), 0.13, 0.45, cm, COL_PEOPLE)
-            leg.rotation_euler = (0, math.radians(90), a)
-        else:
-            cyl("P%02d_legs" % i, base + Vector((0, 0, 0.45)), 0.16, 0.9, cm, COL_PEOPLE)
-            cyl("P%02d_torso" % i, base + Vector((0, 0, 1.2)), 0.21, 0.62, cm, COL_PEOPLE)
-            sphere("P%02d_head" % i, base + Vector((0, 0, 1.65)), 0.11, skin, COL_PEOPLE)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=h, vertices=12, location=base + Vector((0, 0, h / 2)))
+        ob = bpy.context.active_object; ob.name = "%02d_%s" % (i, t)
+        for c in list(ob.users_collection):
+            c.objects.unlink(ob)
+        COL_MARK.objects.link(ob); ob.data.materials.append(mk)
+        if t == "player":
+            continue  # игрок — это камера
+        human("Human%02d" % i, base, s.get("yaw", 0), "sit" if t == "hostage" else "stand",
+              cloth.get(t, cloth["enemy"]), COL_PEOPLE)
 
 
 # ---------------------------------------------------------------- свет и окружение
@@ -619,11 +666,11 @@ def build_world():
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.image = bpy.data.images.load(hdri)
         nt.links.new(env.outputs["Color"], bg.inputs["Color"])
-        bg.inputs["Strength"].default_value = 0.5 if NIGHT else 1.0
+        bg.inputs["Strength"].default_value = 0.12 if NIGHT else 1.0
     else:
         bg.inputs["Color"].default_value = (0.012, 0.016, 0.03, 1)
     sd = bpy.data.lights.new("Moon", "SUN")
-    sd.energy = 0.06 if NIGHT else 4.0
+    sd.energy = 0.03 if NIGHT else 4.0
     sd.color = (0.6, 0.7, 1.0) if NIGHT else (1, 0.95, 0.85)
     sd.angle = math.radians(1.0)
     sun = bpy.data.objects.new("Moon", sd)
@@ -692,12 +739,18 @@ def render_cameras():
         show_marks = bool(cam.get("markers"))
         COL_MARK.hide_render = not show_marks
         COL_PEOPLE.hide_render = show_marks
-        for o in list(COL_MARK.objects) + list(COL_PEOPLE.objects):
+        objs = list(COL_MARK.objects) + list(COL_PEOPLE.objects)
+        for o in objs:
+            if o.parent:
+                continue
             o.hide_render = False
             if not cam.get("ortho"):
                 dd = o.location - ob.location
                 if Vector((dd.x, dd.y)).length < 1.2:
                     o.hide_render = True
+        for o in objs:
+            if o.parent:
+                o.hide_render = o.parent.hide_render
         sc.view_settings.exposure = cam.get("exposure", 2.0)
         sc.render.filepath = os.path.join(OUT_DIR, cam["name"] + ".png")
         print("Рендер", cam["name"], flush=True)

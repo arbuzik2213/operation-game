@@ -70,7 +70,6 @@
 <text x="570.0" y="355.0" fill="#fff" font-size="13" text-anchor="middle">ЛЕСТН.</text>
 <rect x="-6.0" y="-80.0" width="12.0" height="160" fill="#4f6a85" stroke="#000" stroke-width="1" transform="translate(266.0,400.0) rotate(0)"/>
 <rect x="-6.0" y="-80.0" width="12.0" height="160" fill="#4f6a85" stroke="#000" stroke-width="1" transform="translate(316.0,400.0) rotate(0)"/>
-<rect x="-6.0" y="-80.0" width="12.0" height="160" fill="#4f6a85" stroke="#000" stroke-width="1" transform="translate(361.0,430.0) rotate(28)"/>
 <rect x="-6.0" y="-80.0" width="12.0" height="160" fill="#4f6a85" stroke="#000" stroke-width="1" transform="translate(436.0,400.0) rotate(0)"/>
 <rect x="-6.0" y="-50.0" width="12.0" height="100" fill="#4f6a85" stroke="#000" stroke-width="1" transform="translate(486.0,370.0) rotate(0)"/>
 <rect x="-12.0" y="-6.0" width="24.0" height="12.0" fill="#8b6a43" stroke="#000" stroke-width="1" transform="translate(532.0,466.0) rotate(0)"/>
@@ -78,7 +77,6 @@
 <rect x="-6.0" y="-6.0" width="12.0" height="12.0" fill="#8b6a43" stroke="#000" stroke-width="1" transform="translate(406.0,506.0) rotate(15)"/>
 <rect x="-6.0" y="-5.0" width="12.0" height="10.0" fill="#8b6a43" stroke="#000" stroke-width="1" transform="translate(576.0,515.0) rotate(0)"/>
 <rect x="-10.0" y="-7.0" width="20" height="14.0" fill="#3d6b4f" stroke="#000" stroke-width="1" transform="translate(250.0,507.0) rotate(0)"/>
-<rect x="-6.0" y="-14.0" width="12.0" height="28.0" fill="#c9a227" stroke="#000" stroke-width="1" transform="translate(586.0,394.0) rotate(-20)"/>
 <rect x="-10.5" y="-26.0" width="21.0" height="52.0" fill="#5d5f6e" stroke="#000" stroke-width="1" transform="translate(680.5,466.0) rotate(90)"/>
 <rect x="-10.0" y="-5.0" width="20" height="10" fill="#8b6a43" stroke="#000" stroke-width="1" transform="translate(540.0,265.0) rotate(0)"/>
 <rect x="-20.0" y="-10.0" width="40" height="20" fill="#7d5a6e" stroke="#000" stroke-width="1" transform="translate(440.0,200.0) rotate(0)"/>
@@ -318,9 +316,9 @@
 <circle cx="290" cy="220" r="5" fill="#ffd27a"/>
 <circle cx="420" cy="260" r="3.5" fill="#ffd27a" opacity="0.08"/>
 <circle cx="420" cy="260" r="5" fill="#ffd27a"/>
-<line x1="590" y1="200" x2="590.0" y2="226.0" stroke="#ff3b30" stroke-width="3"/>
-<circle cx="590" cy="200" r="11" fill="#ff3b30" stroke="#000" stroke-width="2"/>
-<text x="590" y="205" fill="#000" font-size="13" font-weight="bold" text-anchor="middle">10</text>
+<line x1="590" y1="220" x2="590.0" y2="246.0" stroke="#ff3b30" stroke-width="3"/>
+<circle cx="590" cy="220" r="11" fill="#ff3b30" stroke="#000" stroke-width="2"/>
+<text x="590" y="225" fill="#000" font-size="13" font-weight="bold" text-anchor="middle">10</text>
 <line x1="690" y1="280" x2="716.0" y2="280.0" stroke="#ff3b30" stroke-width="3"/>
 <circle cx="690" cy="280" r="11" fill="#ff3b30" stroke="#000" stroke-width="2"/>
 <text x="690" y="285" fill="#000" font-size="13" font-weight="bold" text-anchor="middle">12</text>
