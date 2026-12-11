@@ -1257,13 +1257,13 @@
    ],
    "ortho": 100,
    "hide_roof": true,
-   "exposure": 2.0
+   "exposure": 2.5
   },
   {
    "name": "03_gate_start",
    "pos": [
     43,
-    76,
+    79,
     1.7
    ],
    "look": [
@@ -1271,7 +1271,8 @@
     50,
     3
    ],
-   "lens": 16
+   "lens": 16,
+   "exposure": 2.0
   },
   {
    "name": "04_hall_from_door",
@@ -1285,7 +1286,8 @@
     18,
     2.5
    ],
-   "lens": 16
+   "lens": 16,
+   "exposure": 3.0
   },
   {
    "name": "05_catwalk_sniper",
@@ -1299,7 +1301,8 @@
     40,
     0.5
    ],
-   "lens": 16
+   "lens": 16,
+   "exposure": 3.0
   },
   {
    "name": "06_hostage_room",
@@ -1313,7 +1316,8 @@
     13,
     4.0
    ],
-   "lens": 14
+   "lens": 14,
+   "exposure": 2.0
   },
   {
    "name": "07_cold_storage",
@@ -1327,7 +1331,8 @@
     12,
     1
    ],
-   "lens": 14
+   "lens": 14,
+   "exposure": 3.5
   },
   {
    "name": "08_backyard",
@@ -1341,7 +1346,8 @@
     26,
     2
    ],
-   "lens": 16
+   "lens": 16,
+   "exposure": 2.0
   }
  ]
 }

@@ -45,7 +45,7 @@ jobs:
           for json in Maps/*/*.json; do
             dir=$(dirname "$json"); name=$(basename "$dir")
             echo "::group::$name"
-            ./blender/blender -b --factory-startup -P Tools/render_map_blender.py -- "$json" "Renders/$name" 64
+            ./blender/blender -b --factory-startup -P Tools/render_map_blender.py -- "$json" "Renders/$name" 48
             echo "::endgroup::"
           done
 

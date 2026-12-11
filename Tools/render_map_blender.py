@@ -272,11 +272,18 @@ def render_cameras():
         ob = bpy.data.objects.new(cam["name"], cd)
         scene.collection.objects.link(ob)
         ob.location = P(*cam["pos"])
-        look_at(ob, P(*cam["look"]))
+        if cam.get("ortho"):
+            ob.rotation_euler = (0, 0, 0)  # строго сверху, север вверху
+        else:
+            look_at(ob, P(*cam["look"]))
+        # прячем метки людей, в которые упирается камера
+        for mk in COL_MARK.objects:
+            d = mk.location - ob.location
+            mk.hide_render = Vector((d.x, d.y)).length < 1.5 and not cam.get("ortho")
         scene.camera = ob
         COL_ROOF.hide_render = bool(cam.get("hide_roof"))
         COL_MARK.hide_render = not cam.get("markers", True)
-        scene.view_settings.exposure = cam.get("exposure", 0.0)
+        scene.view_settings.exposure = cam.get("exposure", 2.0)
         scene.render.filepath = os.path.join(OUT_DIR, cam["name"] + ".jpg")
         print("Рендер", cam["name"], flush=True)
         bpy.ops.render.render(write_still=True)
