@@ -168,6 +168,8 @@
 <circle cx="610" cy="570" r="5" fill="#ffd27a"/>
 <circle cx="870" cy="360" r="70.0" fill="#ffd27a" opacity="0.08"/>
 <circle cx="870" cy="360" r="5" fill="#ffd27a"/>
+<circle cx="420" cy="260" r="3.5" fill="#ffd27a" opacity="0.08"/>
+<circle cx="420" cy="260" r="5" fill="#ffd27a"/>
 <line x1="550" y1="820" x2="550.0" y2="794.0" stroke="#3fa9f5" stroke-width="3"/>
 <circle cx="550" cy="820" r="11" fill="#3fa9f5" stroke="#000" stroke-width="2"/>
 <text x="550" y="825" fill="#000" font-size="13" font-weight="bold" text-anchor="middle">1</text>
@@ -314,6 +316,8 @@
 <circle cx="870" cy="360" r="5" fill="#ffd27a"/>
 <circle cx="290" cy="220" r="21.0" fill="#ffd27a" opacity="0.08"/>
 <circle cx="290" cy="220" r="5" fill="#ffd27a"/>
+<circle cx="420" cy="260" r="3.5" fill="#ffd27a" opacity="0.08"/>
+<circle cx="420" cy="260" r="5" fill="#ffd27a"/>
 <line x1="590" y1="200" x2="590.0" y2="226.0" stroke="#ff3b30" stroke-width="3"/>
 <circle cx="590" cy="200" r="11" fill="#ff3b30" stroke="#000" stroke-width="2"/>
 <text x="590" y="205" fill="#000" font-size="13" font-weight="bold" text-anchor="middle">10</text>

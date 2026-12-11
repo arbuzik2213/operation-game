@@ -79,7 +79,7 @@ def render(m, out):
                  f'{"ЭТАЖ 1 (земля)" if L == 0 else "ЭТАЖ 2 (мостик, офис)"}</text>')
         # полы
         for f in m.get("floors", []):
-            if f["name"] == "Ground" or f["z"] >= ROOF_Z:
+            if f["name"] == "Ground" or f["z"] >= ROOF_Z or f.get("ceiling"):
                 continue
             fl = lvl(f["z"])
             if fl != L and not (L == 1 and fl == 0):

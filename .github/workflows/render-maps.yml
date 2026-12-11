@@ -5,8 +5,15 @@ on:
     paths:
       - "Maps/**.json"
       - "Tools/render_map_blender.py"
+      - "Tools/bodycam_fx.py"
+      - "Tools/assets.json"
+      - "Tools/fetch_assets.py"
       - ".github/workflows/render-maps.yml"
   workflow_dispatch:
+    inputs:
+      samples:
+        description: "Сэмплы Cycles"
+        default: "64"
 
 permissions:
   contents: write
@@ -15,49 +22,92 @@ concurrency:
   group: render-maps
   cancel-in-progress: true
 
+env:
+  BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+  SAMPLES: ${{ github.event.inputs.samples || '64' }}
+
 jobs:
-  render:
+  setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Cache Blender
-        id: cache
+        id: cb
+        uses: actions/cache@v4
+        with: { path: blender, key: blender-4.2.3 }
+      - name: Install Blender
+        if: steps.cb.outputs.cache-hit != 'true'
+        run: mkdir blender && curl -sL "$BLENDER_URL" | tar -xJ -C blender --strip-components=1
+
+      - name: Cache assets
         uses: actions/cache@v4
         with:
-          path: blender
-          key: blender-4.2.3
+          path: Assets
+          key: assets-${{ hashFiles('Tools/assets.json', 'Maps/**/*.json', 'Tools/fetch_assets.py') }}
+          restore-keys: assets-
+      - name: Fetch Poly Haven assets
+        run: python3 Tools/fetch_assets.py Assets Maps/*/*.json
 
-      - name: Install Blender
-        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build matrix (one job per camera)
+        id: m
         run: |
-          mkdir blender
-          curl -sL "$BLENDER_URL" | tar -xJ -C blender --strip-components=1
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, glob, os
+          inc = []
+          for p in sorted(glob.glob("Maps/*/*.json")):
+              m = json.load(open(p, encoding="utf-8"))
+              for c in m.get("cameras", []):
+                  inc.append({"map": os.path.basename(os.path.dirname(p)), "json": p, "cam": c["name"]})
+          print("matrix=" + json.dumps({"include": inc}))
+          EOF
 
+  render:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: blender, key: blender-4.2.3, fail-on-cache-miss: true }
+      - uses: actions/cache/restore@v4
+        with:
+          path: Assets
+          key: assets-${{ hashFiles('Tools/assets.json', 'Maps/**/*.json', 'Tools/fetch_assets.py') }}
+          fail-on-cache-miss: true
       - name: System libs
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
-
-      - name: Render every map
-        run: |
-          for json in Maps/*/*.json; do
-            dir=$(dirname "$json"); name=$(basename "$dir")
-            echo "::group::$name"
-            ./blender/blender -b --factory-startup -P Tools/render_map_blender.py -- "$json" "Renders/$name" 48
-            echo "::endgroup::"
-          done
-
-      - name: Upload renders (zip)
-        uses: actions/upload-artifact@v4
+      - name: Render ${{ matrix.cam }}
+        run: ./blender/blender -b --factory-startup -P Tools/render_map_blender.py -- "${{ matrix.json }}" "out/${{ matrix.map }}" Assets "$SAMPLES" "${{ matrix.cam }}"
+      - uses: actions/upload-artifact@v4
         with:
-          name: renders
-          path: Renders/
+          name: raw-${{ matrix.map }}-${{ matrix.cam }}
+          path: out/
 
-      - name: Commit renders to repo
+  collect:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: raw-*, path: raw, merge-multiple: true }
+      - name: Bodycam filter
         run: |
-          rm -f Renders/*/map.blend Renders/*/map.blend1
+          pip install -q pillow numpy
+          for json in Maps/*/*.json; do
+            name=$(basename "$(dirname "$json")")
+            [ -d "raw/$name" ] && python3 Tools/bodycam_fx.py "$json" "raw/$name" "Renders/$name"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: renders, path: Renders/ }
+      - name: Commit renders
+        run: |
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
           git add Renders
