@@ -84,7 +84,7 @@ def models_in_map(m):
     for li in m.get("lights", []):
         if li.get("fixture"):
             names.add(li["fixture"])
-    for name in m.get("people_models", []):
+    for name in m.get("extra_models", []):
         names.add(name)
     return names
 

@@ -6,6 +6,11 @@
        py "C:/OperationGame/Tools/build_map_unreal.py" "C:/OperationGame/Maps/01_Warehouse/warehouse.json"
      (или File > Execute Python Script — тогда JSON берётся из DEFAULT_JSON ниже)
 
+Модели Poly Haven: сначала скачай их (python Tools/fetch_assets.py Assets Maps/01_Warehouse/warehouse.json)
+или возьми архив Assets из GitHub Actions. Скрипт сам импортирует их в /Game/PolyHaven.
+Персонажи и предметы с физикой — это C++ классы проекта Unreal/OperationGame (OGCharacter,
+OGPhysicsProp, OGTrashBag), проект должен быть скомпилирован.
+
 Метры из JSON переводятся в сантиметры Unreal. План: x вправо, y вниз.
 В Unreal: Y = x плана, X = -y плана (тогда вид сверху совпадает с планом).
 """
@@ -15,6 +20,14 @@ import os
 import sys
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import maplib  # noqa: E402
+
+ASSETS_DIR = os.path.join(HERE, "..", "Assets")
+LIB = json.load(open(os.path.join(HERE, "assets.json"), encoding="utf-8"))
+PHYS = LIB.get("physics", {})
 
 DEFAULT_JSON = ""  # можно вписать путь к json, если запускаешь через меню
 CM = 100.0
@@ -163,9 +176,163 @@ def build_stairs(m):
 
 def build_boxes(m):
     for b in m.get("boxes", []):
+        if b.get("model") and place_fit(b):
+            continue
         z = b.get("z", 0)
         c = ue(b["x"] + b["w"] / 2, b["y"] + b["d"] / 2, z + b["h"] / 2)
         box(b["name"], "Map/Props", c, (b["d"] * CM, b["w"] * CM, b["h"] * CM), b.get("rot", 0), b["mat"])
+
+
+
+# ------------------------------------------------------------------ модели Poly Haven
+_models = {}
+_classes = {}
+
+
+def og_class(name):
+    """C++ класс проекта (OGCharacter, OGPhysicsProp, OGTrashBag)."""
+    if name not in _classes:
+        _classes[name] = unreal.load_class(None, "/Script/OperationGame." + name)
+        if not _classes[name]:
+            unreal.log_error("Нет класса %s — скомпилируй C++ проект" % name)
+    return _classes[name]
+
+
+def import_model(name):
+    """Импортирует glTF из Assets/models/<name> один раз. Возвращает (меши, min, max) в см."""
+    if name in _models:
+        return _models[name]
+    folder = "/Game/PolyHaven/" + name
+    path = os.path.abspath(os.path.join(ASSETS_DIR, "models", name, name + ".gltf"))
+    existing = unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False) \
+        if unreal.EditorAssetLibrary.does_directory_exist(folder) else []
+    if not existing:
+        if not os.path.exists(path):
+            unreal.log_warning("Нет модели %s (%s)" % (name, path))
+            _models[name] = None
+            return None
+        task = unreal.AssetImportTask()
+        task.set_editor_property("filename", path)
+        task.set_editor_property("destination_path", folder)
+        task.set_editor_property("automated", True)
+        task.set_editor_property("save", True)
+        task.set_editor_property("replace_existing", True)
+        asset_tools.import_asset_tasks([task])
+        existing = unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False)
+    meshes = []
+    for a in existing:
+        obj = unreal.EditorAssetLibrary.load_asset(a)
+        if isinstance(obj, unreal.StaticMesh):
+            meshes.append(obj)
+    if not meshes:
+        _models[name] = None
+        return None
+    mn = [1e9, 1e9, 1e9]; mx = [-1e9, -1e9, -1e9]
+    for sm in meshes:
+        bb = sm.get_bounding_box()
+        for i, k in enumerate("xyz"):
+            mn[i] = min(mn[i], getattr(bb.min, k)); mx[i] = max(mx[i], getattr(bb.max, k))
+    _models[name] = (meshes, mn, mx)
+    return _models[name]
+
+
+def _rotate_xy(x, y, yaw_deg):
+    a = math.radians(yaw_deg)
+    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+
+
+def spawn_model(name, loc, yaw, scale=1.0, folder="Map/Props", tilt=0.0):
+    """Ставит модель низом-центром в точку loc (см). Предметы из таблицы physics — с физикой."""
+    info = import_model(name)
+    if not info:
+        return []
+    meshes, mn, mx = info
+    cx, cy, cz = (mn[0] + mx[0]) / 2 * scale, (mn[1] + mx[1]) / 2 * scale, mn[2] * scale
+    ox, oy = _rotate_xy(cx, cy, yaw)
+    pos = unreal.Vector(loc.x - ox, loc.y - oy, loc.z - cz)
+    rot = unreal.Rotator(tilt, 0, yaw)
+    phys = PHYS.get(name)
+    actors = []
+    if phys and len(meshes) == 1:
+        cls = og_class("OGTrashBag" if phys.get("class") == "trashbag" else "OGPhysicsProp")
+        if cls:
+            a = eas.spawn_actor_from_class(cls, pos, rot)
+            a.get_editor_property("mesh").set_static_mesh(meshes[0])
+            a.set_editor_property("mass_kg", float(phys.get("mass", 0)))
+            if phys.get("class") == "trashbag":
+                spills = []
+                for c in phys.get("contents", []):
+                    ci = import_model(c["model"])
+                    if not ci:
+                        continue
+                    sp = unreal.OGSpill()
+                    sp.set_editor_property("mesh", ci[0][0])
+                    sp.set_editor_property("min_count", int(c.get("min", 1)))
+                    sp.set_editor_property("max_count", int(c.get("max", 3)))
+                    sp.set_editor_property("mass_kg", float(c.get("mass", 0.2)))
+                    spills.append(sp)
+                a.set_editor_property("contents", spills)
+            actors.append(a)
+    if not actors:
+        for sm in meshes:
+            a = eas.spawn_actor_from_object(sm, pos, rot)
+            actors.append(a)
+    for a in actors:
+        a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
+        a.set_actor_label("%s_%d" % (name, len(_models)))
+        a.set_folder_path(folder)
+    return actors
+
+
+def place_fit(b):
+    """Модель вместо блока: подгоняем под размер блока (uniform) или ставим рядком (array)."""
+    info = import_model(b["model"])
+    if not info:
+        return False
+    meshes, mn, mx = info
+    sx, sy, sz = (mx[0] - mn[0]) / CM, (mx[1] - mn[1]) / CM, (mx[2] - mn[2]) / CM
+    bw, bd, bh = b["w"], b["d"], b["h"]  # w — вдоль Y Unreal, d — вдоль X
+    yaw = b.get("rot", 0)
+    extra = 0.0
+    if (bw >= bd) != (sy >= sx):
+        extra = 90.0; sx, sy = sy, sx
+    z = b.get("z", 0)
+    c = ue(b["x"] + bw / 2, b["y"] + bd / 2, z)
+    max_s = b.get("max_scale", 3.0 if b["mat"] == "rack" else 1.3)
+    if b.get("fit") == "array":
+        long_box, short_box = max(bw, bd), min(bw, bd)
+        long_m, short_m = max(sx, sy), min(sx, sy)
+        s = min(short_box / short_m, bh * 1.3 / sz, max_s)
+        n = max(1, int(round(long_box / (long_m * s))))
+        step = long_box / n
+        ax, ay = (_rotate_xy(0, 1, yaw) if bw >= bd else _rotate_xy(1, 0, yaw))
+        for i in range(n):
+            off = ((i + 0.5) * step - long_box / 2) * CM
+            spawn_model(b["model"], unreal.Vector(c.x + ax * off, c.y + ay * off, c.z), yaw + extra, s)
+    else:
+        s = min(bw / sy, bd / sx, bh * 1.3 / sz, max_s)
+        spawn_model(b["model"], c, yaw + extra, s)
+    return True
+
+
+def build_props(m):
+    for p in m.get("props", []):
+        info = import_model(p["model"])
+        sc = p.get("scale", 1.0)
+        if info and p.get("height"):
+            sc = p["height"] * CM / max(info[2][2] - info[1][2], 1.0)
+        spawn_model(p["model"], ue(p["x"], p["y"], p.get("z", 0)), p.get("rot", 0), sc, tilt=p.get("tilt", 0.0))
+
+
+def build_scatter(m):
+    for model, x, y, z, rot, scale in maplib.scatter_items(m):
+        spawn_model(model, ue(x, y, z + 0.02), rot, scale, folder="Map/Scatter")
+
+
+def build_fixtures(m):
+    for li in m.get("lights", []):
+        if li.get("fixture"):
+            spawn_model(li["fixture"], ue(li["x"], li["y"], li["z"] + 0.03), 0, 1.0, folder="Map/Lights")
 
 
 def plan_yaw_to_ue(yaw):
@@ -175,12 +342,19 @@ def plan_yaw_to_ue(yaw):
 
 
 def build_spawns(m):
+    """Игрок — PlayerStart. Остальные — OGCharacter с внешностью из characters.json."""
+    char_cls = og_class("OGCharacter")
     for i, s in enumerate(m.get("spawns", []), 1):
-        loc = ue(s["x"], s["y"], s["z"] + 0.95)
         rot = unreal.Rotator(0, 0, plan_yaw_to_ue(s["yaw"]))
-        cls = unreal.PlayerStart if s["type"] == "player" else unreal.TargetPoint
-        a = eas.spawn_actor_from_class(cls, loc, rot)
-        a.set_actor_label("%02d_%s" % (i, s["type"]))
+        if s["type"] == "player":
+            a = eas.spawn_actor_from_class(unreal.PlayerStart, ue(s["x"], s["y"], s["z"] + 0.95), rot)
+        elif s["type"] in ("enemy", "squad", "hostage") and char_cls and s.get("look"):
+            a = eas.spawn_actor_from_class(char_cls, ue(s["x"], s["y"], s["z"] + 0.92), rot)
+            a.set_editor_property("look_id", s["look"])
+            a.call_method("ApplyLook")
+        else:
+            a = eas.spawn_actor_from_class(unreal.TargetPoint, ue(s["x"], s["y"], s["z"] + 0.95), rot)
+        a.set_actor_label("%02d_%s_%s" % (i, s["type"], s.get("look", "")))
         a.set_folder_path("Map/Spawns/" + s["type"])
         a.set_editor_property("tags", [unreal.Name(s["type"]), unreal.Name(s.get("note", ""))])
 
@@ -251,10 +425,10 @@ def main():
                 eas.destroy_actor(a)
     else:
         les.new_level(level)
-    with unreal.ScopedSlowTask(7, "Строю карту " + m["name"]) as task:
+    with unreal.ScopedSlowTask(10, "Строю карту " + m["name"]) as task:
         task.make_dialog(True)
         for step in (build_environment, build_floors, build_walls, build_stairs,
-                     build_boxes, build_lights, build_spawns):
+                     build_boxes, build_props, build_scatter, build_fixtures, build_lights, build_spawns):
             task.enter_progress_frame(1, step.__name__)
             step(m)
     les.save_current_level()

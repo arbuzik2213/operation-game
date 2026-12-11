@@ -8,6 +8,8 @@ on:
       - "Tools/bodycam_fx.py"
       - "Tools/assets.json"
       - "Tools/fetch_assets.py"
+      - "Tools/maplib.py"
+      - "Unreal/OperationGame/Content/Data/characters.json"
       - ".github/workflows/render-maps.yml"
   workflow_dispatch:
     inputs:

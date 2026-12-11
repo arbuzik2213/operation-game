@@ -19,9 +19,14 @@ MAP_PATH, OUT_DIR, ASSETS = argv[0], argv[1], argv[2]
 SAMPLES = int(argv[3]) if len(argv) > 3 else 48
 ONLY_CAM = argv[4] if len(argv) > 4 else "all"
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import maplib  # noqa: E402
 os.makedirs(OUT_DIR, exist_ok=True)
 
 M = json.load(open(MAP_PATH, encoding="utf-8"))
+_roster_path = os.path.join(HERE, "..", "Unreal", "OperationGame", "Content", "Data", "characters.json")
+ROSTER = json.load(open(_roster_path, encoding="utf-8")) if os.path.exists(_roster_path) else {"factions": {}, "characters": []}
+LOOKS = {c["id"]: c for c in ROSTER["characters"]}
 LIB = json.load(open(os.path.join(HERE, "assets.json"), encoding="utf-8"))
 NIGHT = M.get("time_of_day", "night") == "night"
 SPAWN_COL = {"player": (0.1, 0.5, 1), "squad": (0.3, 0.7, 1), "enemy": (1, 0.05, 0.03),
@@ -265,26 +270,8 @@ def build_floors():
                 (f["w"], f["d"], f["t"]), 0, f["mat"], COL_ROOF if roof else COL_MAP, bevel=0)
 
 
-def wall_pieces(w):
-    ax, ay = w["a"]; bx, by = w["b"]
-    L = math.hypot(bx - ax, by - ay); H = w["h"]
-    pieces, cur = [], 0.0
-    for o in sorted(w.get("openings", []), key=lambda o: o["at"]):
-        s0, s1 = o["at"], o["at"] + o["w"]
-        if s0 > cur:
-            pieces.append((cur, s0, 0, H))
-        if o["bottom"] > 0:
-            pieces.append((s0, s1, 0, o["bottom"]))
-        if o["top"] < H:
-            pieces.append((s0, s1, o["top"], H))
-        cur = max(cur, s1)
-    if cur < L:
-        pieces.append((cur, L, 0, H))
-    return pieces
-
-
 def build_fence(w, a, u, L, yaw, z0):
-    for i, (s0, s1, bot, top) in enumerate(wall_pieces(w)):
+    for i, (s0, s1, bot, top) in enumerate(maplib.wall_pieces(w)):
         if bot > 0:
             continue
         mid = (s0 + s1) / 2
@@ -300,7 +287,7 @@ def build_fence(w, a, u, L, yaw, z0):
 
 
 def build_rail(w, a, u, L, yaw, z0):
-    for i, (s0, s1, bot, top) in enumerate(wall_pieces(w)):
+    for i, (s0, s1, bot, top) in enumerate(maplib.wall_pieces(w)):
         if bot > 0:
             continue
         mid = (s0 + s1) / 2
@@ -324,7 +311,7 @@ def build_walls():
             build_fence(w, a, u, L, yaw, z0); continue
         if w["name"].startswith("Rail_"):
             build_rail(w, a, u, L, yaw, z0); continue
-        for i, (s0, s1, bot, top) in enumerate(wall_pieces(w)):
+        for i, (s0, s1, bot, top) in enumerate(maplib.wall_pieces(w)):
             c = a + u * ((s0 + s1) / 2); c.z = z0 + (bot + top) / 2
             add_box("%s_%d" % (w["name"], i), c, (s1 - s0, w["t"], top - bot), yaw, w["mat"])
         for j, o in enumerate(w.get("openings", [])):
@@ -477,45 +464,9 @@ def build_props():
         place(p["model"], P(p["x"], p["y"], p.get("z", 0)), -p.get("rot", 0), sc, tilt=p.get("tilt", 0.0))
 
 
-def blocked(x, y, pad):
-    for b in M.get("boxes", []):
-        if b.get("z", 0) > 1:
-            continue
-        if b["x"] - pad < x < b["x"] + b["w"] + pad and b["y"] - pad < y < b["y"] + b["d"] + pad:
-            return True
-    for w in M.get("walls", []):
-        if w.get("z", 0) > 1:
-            continue
-        ax, ay = w["a"]; bx, by = w["b"]
-        dx, dy = bx - ax, by - ay
-        t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
-        if math.hypot(x - ax - t * dx, y - ay - t * dy) < pad + w["t"] / 2:
-            return True
-    for s in M.get("spawns", []):
-        if math.hypot(x - s["x"], y - s["y"]) < 1.0:
-            return True
-    for c in M.get("cameras", []):
-        if math.hypot(x - c["pos"][0], y - c["pos"][1]) < 1.5:
-            return True
-    st = M.get("stairs", [])
-    for s in st:
-        if s["x"] - 0.5 < x < s["x"] + s["w"] + 0.5 and s["y"] - 0.5 < y < s["y"] + s["len"] + 0.5:
-            return True
-    return False
-
-
 def build_scatter():
-    for sc in M.get("scatter", []):
-        rnd = random.Random(sc.get("seed", 1))
-        x0, y0, x1, y1 = sc["area"]
-        done = tries = 0
-        while done < sc["count"] and tries < sc["count"] * 30:
-            tries += 1
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            if blocked(x, y, 0.6):
-                continue
-            place(rnd.choice(sc["models"]), P(x, y, sc.get("z", 0)), rnd.uniform(0, 360), rnd.uniform(0.85, 1.15))
-            done += 1
+    for model, x, y, z, rot, scale in maplib.scatter_items(M):
+        place(model, P(x, y, z), -rot, scale)
 
 
 def build_debris():
@@ -529,7 +480,7 @@ def build_debris():
         while n < dg["count"] and tries < dg["count"] * 20:
             tries += 1
             x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            if blocked(x, y, 0.2):
+            if maplib.blocked(M, x, y, 0.2):
                 continue
             s = smin + (smax - smin) * rnd.random() ** 2.5
             flat = dg.get("mat") == "roof"
@@ -572,60 +523,183 @@ def _ell(mb, co, r, sx, sy, sz):
     return el
 
 
-def human(name, base, yaw_plan, pose, cloth, col):
-    """Фигура человека из метаболов. Локально: X — вперёд, Y — влево, Z — вверх."""
+def _meta(name, parent, mat):
     mb = bpy.data.metaballs.new(name)
-    mb.resolution = 0.025; mb.render_resolution = 0.015; mb.threshold = 0.6
-    if pose == "sit":
-        hip = 0.5
-        _ell(mb, (0, 0, hip + 0.05), 0.2, 0.8, 1.0, 0.7)               # таз
-        _ell(mb, (-0.02, 0, hip + 0.38), 0.24, 0.65, 0.95, 1.2)         # корпус
-        _cap(mb, (-0.02, 0, hip + 0.62), (0.0, 0, hip + 0.72), 0.07)    # шея
-        el = mb.elements.new(type="BALL"); el.co = (0.04, 0, hip + 0.83); el.radius = 0.12 * MB_K  # голова (наклонена)
-        for sd in (1, -1):
-            _cap(mb, (0, sd * 0.1, hip), (0.45, sd * 0.11, hip + 0.02), 0.085)        # бедро
-            _cap(mb, (0.45, sd * 0.11, hip), (0.47, sd * 0.12, 0.08), 0.065)          # голень
-            _ell(mb, (0.53, sd * 0.12, 0.04), 0.09, 1.6, 0.8, 0.6)                    # стопа
-            _cap(mb, (-0.02, sd * 0.2, hip + 0.55), (-0.15, sd * 0.16, hip + 0.3), 0.06)  # руки за спиной
-            _cap(mb, (-0.15, sd * 0.16, hip + 0.3), (-0.2, sd * 0.04, hip + 0.22), 0.05)
-    else:
-        _ell(mb, (0, 0, 0.98), 0.2, 0.75, 1.0, 0.75)                     # таз
-        _ell(mb, (0, 0, 1.3), 0.25, 0.7, 1.0, 1.15)                      # корпус
-        _cap(mb, (0, 0, 1.5), (0, 0, 1.58), 0.075)                       # шея
-        el = mb.elements.new(type="BALL"); el.co = (0.01, 0, 1.7); el.radius = 0.12 * MB_K
-        for sd in (1, -1):
-            _cap(mb, (0, sd * 0.1, 0.95), (0.03, sd * 0.12, 0.5), 0.095)  # бедро
-            _cap(mb, (0.03, sd * 0.12, 0.5), (-0.01, sd * 0.13, 0.1), 0.07)  # голень
-            _ell(mb, (0.06, sd * 0.13, 0.05), 0.09, 1.7, 0.8, 0.6)
-        # руки держат оружие перед собой
-        _cap(mb, (0, 0.22, 1.45), (0.12, 0.2, 1.2), 0.065)
-        _cap(mb, (0.12, 0.2, 1.2), (0.38, 0.03, 1.28), 0.055)
-        _cap(mb, (0, -0.22, 1.45), (0.18, -0.16, 1.25), 0.065)
-        _cap(mb, (0.18, -0.16, 1.25), (0.22, 0.0, 1.22), 0.055)
+    mb.resolution = 0.025; mb.render_resolution = 0.014; mb.threshold = 0.6
     ob = bpy.data.objects.new(name, mb)
-    ob.location = base
-    ob.rotation_euler = (0, 0, math.radians(-yaw_plan))
-    mb.materials.append(cloth)
-    col.objects.link(ob)
-    if pose != "sit":  # автомат и плитник — обычные меши, дочерние к фигуре
-        gun = simple_mat("gun_metal", (0.02, 0.02, 0.02), 0.45, 0.6)
-        vest = simple_mat("plate_carrier", (0.05, 0.055, 0.04), 0.9)
-        parts = [((0.12, 0.0, 1.32), (0.26, 0.42, 0.34), vest),
-                 ((0.42, 0.04, 1.25), (0.75, 0.05, 0.09), gun),
-                 ((0.32, 0.04, 1.17), (0.05, 0.04, 0.14), gun),
-                 ((0.42, 0.04, 1.15), (0.06, 0.03, 0.16), gun),
-                 ((0.12, 0.04, 1.25), (0.22, 0.05, 0.12), gun)]
-        for k, (co, size, mat) in enumerate(parts):
-            p = add_box("%s_part%d" % (name, k), Vector(co), size, 0, mat_obj=mat, col=col, bevel=0.005)
-            p.parent = ob
+    mb.materials.append(mat)
+    parent.users_collection[0].objects.link(ob)
+    ob.parent = parent
+    return mb
+
+
+def _col(c, default=(0.1, 0.1, 0.1)):
+    return tuple(c[:3]) if c else default
+
+
+def _cmat(key, color, rough=0.9, metal=0.0):
+    return simple_mat("c_%s_%.3f_%.3f_%.3f" % (key, *color), color, rough, metal)
+
+
+def _part(name, parent, mesh_fn, loc, rot=(0, 0, 0), scale=(1, 1, 1), mat=None, smooth=True):
+    mesh_fn(location=(0, 0, 0))
+    ob = bpy.context.active_object; ob.name = name
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    parent.users_collection[0].objects.link(ob)
+    ob.parent = parent
+    ob.location = loc; ob.rotation_euler = rot; ob.scale = scale
+    if mat:
+        ob.data.materials.append(mat)
+    if smooth:
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
     return ob
 
 
+def _sphere(**kw):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=12, **kw)
+
+
+def _cyl(**kw):
+    bpy.ops.mesh.primitive_cylinder_add(radius=1, depth=1, vertices=24, **kw)
+
+
+def _cube(**kw):
+    bpy.ops.mesh.primitive_cube_add(size=1, **kw)
+
+
+def _torus(**kw):
+    bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.3, major_segments=24, minor_segments=8, **kw)
+
+
+def _band(name, root, a, b, along, color):
+    """Повязка-кольцо на руке между точками a и b."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    q = Vector((0, 0, 1)).rotation_difference(d)
+    t = _part(name, root, _torus, a.lerp(b, along), q.to_euler(), (0.062, 0.062, 0.11), _cmat("band", color, 0.7))
+    return t
+
+
+def human(name, base, yaw_plan, pose, look, col):
+    """Человек: метаболы (тело) + меши (голова, снаряжение). Локально X — вперёд, Y — влево."""
+    look = look or {}
+    root = bpy.data.objects.new(name, None)
+    col.objects.link(root)
+    root.location = base
+    root.rotation_euler = (0, 0, math.radians(-yaw_plan))
+    hgt = look.get("height", 1.8) / 1.8
+    wide = {"slim": 0.92, "heavy": 1.1}.get(look.get("build"), 1.0)
+    root.scale = (wide * hgt, wide * hgt, hgt)
+
+    top = look.get("top") or {}
+    m_top = _cmat("top", _col(top.get("color"), (0.1, 0.1, 0.1)), 0.95)
+    m_pants = _cmat("pants", _col(look.get("pants"), (0.1, 0.1, 0.12)), 0.95)
+    m_skin = _cmat("skin", _col(look.get("skin"), (0.6, 0.45, 0.35)), 0.55)
+    m_glove = _cmat("glove", _col(look.get("gloves"), _col(look.get("skin"), (0.6, 0.45, 0.35))), 0.8)
+    head = look.get("head") or {"type": "hair", "color": [0.05, 0.04, 0.03]}
+    htype = head.get("type", "none")
+    m_head = _cmat("head", _col(head.get("color"), (0.05, 0.05, 0.05)), 0.85)
+
+    body = _meta(name + "T", root, m_top)
+    legs = _meta(name + "L", root, m_pants)
+    if pose == "sit":
+        hip = 0.5
+        _ell(legs, (0, 0, hip + 0.05), 0.2, 0.8, 1.0, 0.7)
+        _ell(body, (-0.02, 0, hip + 0.38), 0.24, 0.65, 0.95, 1.2)
+        _cap(body, (-0.02, 0, hip + 0.62), (0.0, 0, hip + 0.7), 0.07)
+        head_c = Vector((0.05, 0, hip + 0.83))  # голова опущена
+        arms = []
+        for sd in (1, -1):
+            _cap(legs, (0, sd * 0.1, hip), (0.45, sd * 0.11, hip + 0.02), 0.085)
+            _cap(legs, (0.45, sd * 0.11, hip), (0.47, sd * 0.12, 0.08), 0.065)
+            _ell(legs, (0.53, sd * 0.12, 0.04), 0.09, 1.6, 0.8, 0.6)
+            _cap(body, (-0.02, sd * 0.2, hip + 0.55), (-0.15, sd * 0.16, hip + 0.3), 0.06)
+            _cap(body, (-0.15, sd * 0.16, hip + 0.3), (-0.2, sd * 0.04, hip + 0.22), 0.05)
+        _part(name + "_hands", root, _sphere, (-0.21, 0, hip + 0.21), scale=(0.06, 0.1, 0.05), mat=m_skin)
+        if look.get("restraints"):  # стяжки на запястьях
+            _part(name + "_ties", root, _torus, (-0.21, 0, hip + 0.21), (math.radians(90), 0, 0), (0.05, 0.05, 0.05),
+                  _cmat("ties", (0.02, 0.02, 0.02), 0.4))
+    else:
+        _ell(legs, (0, 0, 0.98), 0.2, 0.75, 1.0, 0.75)
+        _ell(body, (0, 0, 1.3), 0.25, 0.7, 1.0, 1.15)
+        _cap(body, (0, 0, 1.5), (0, 0, 1.58), 0.075)
+        head_c = Vector((0.01, 0, 1.7))
+        for sd in (1, -1):
+            _cap(legs, (0, sd * 0.1, 0.95), (0.03, sd * 0.12, 0.5), 0.095)
+            _cap(legs, (0.03, sd * 0.12, 0.5), (-0.01, sd * 0.13, 0.1), 0.07)
+            _ell(legs, (0.06, sd * 0.13, 0.05), 0.09, 1.7, 0.8, 0.6)
+        armL = [(0, 0.22, 1.45), (0.12, 0.2, 1.2), (0.38, 0.03, 1.28)]
+        armR = [(0, -0.22, 1.45), (0.18, -0.16, 1.25), (0.22, 0.0, 1.22)]
+        for arm in (armL, armR):
+            _cap(body, arm[0], arm[1], 0.065)
+            _cap(body, arm[1], arm[2], 0.055)
+            _part(name + "_hand", root, _sphere, arm[2], scale=(0.055, 0.045, 0.05), mat=m_glove)
+        # повязки
+        fac = ROSTER["factions"].get(look.get("faction", ""), {}) or {}
+        fband = fac.get("armband")
+        band = look.get("armband")
+        if fband and band:
+            arm = armL if band.get("arm", "left") == "left" else armR
+            _band(name + "_band", root, arm[0], arm[1], 0.4, _col(fband["color"]))
+            _band(name + "_stripe", root, arm[0], arm[1], 0.4, _col(fband["stripe"])).scale = (0.0635, 0.0635, 0.035)
+            extra = band.get("extra_band")
+            if extra:
+                arm2 = armL if extra.get("arm") == "left" else armR
+                _band(name + "_band2", root, arm2[0], arm2[1], 0.4 if arm2 is not arm else 0.7, _col(extra["color"]))
+        # жилет / разгрузка
+        vest = look.get("vest")
+        if vest:
+            vm = _cmat("vest", _col(vest.get("color")), 0.9)
+            vt = vest.get("type")
+            if vt == "chest_rig":
+                _part(name + "_vest", root, _cube, (0.17, 0, 1.2), scale=(0.08, 0.34, 0.22), mat=vm, smooth=False)
+            else:
+                big = 1.12 if vt == "heavy_armor" else 1.0
+                _part(name + "_vest", root, _cube, (0.02, 0, 1.3), scale=(0.34 * big, 0.44 * big, 0.42 * big), mat=vm, smooth=False)
+                for k in range(3):  # подсумки
+                    _part(name + "_pouch%d" % k, root, _cube, (0.2 * big, (k - 1) * 0.12, 1.16), scale=(0.06, 0.1, 0.14), mat=vm, smooth=False)
+            if vt == "heavy_armor":
+                for sd in (1, -1):
+                    _part(name + "_pad%d" % sd, root, _sphere, (0, sd * 0.24, 1.47), scale=(0.11, 0.09, 0.06), mat=vm)
+        # оружие
+        w = look.get("weapon")
+        if w:
+            L = {"pistol": 0.22, "smg": 0.6, "shotgun": 1.0, "dmr": 1.15, "svd": 1.2, "ak": 0.9}.get(w, 0.85)
+            gm = simple_mat("gun_metal", (0.02, 0.02, 0.02), 0.45, 0.6)
+            wood = _cmat("gunwood", (0.25, 0.12, 0.05), 0.6) if w in ("ak", "svd") else gm
+            _part(name + "_gun", root, _cube, (0.3 + L * 0.2, 0.02, 1.25), scale=(L, 0.05, 0.08), mat=gm, smooth=False)
+            if L > 0.3:
+                _part(name + "_stock", root, _cube, (0.3 - L * 0.2, 0.02, 1.22), scale=(0.22, 0.045, 0.11), mat=wood, smooth=False)
+                _part(name + "_mag", root, _cube, (0.38 + L * 0.1, 0.02, 1.15), scale=(0.06, 0.035, 0.16), mat=gm, smooth=False)
+        if "shield" in " ".join(look.get("gear", [])) or "щит" in " ".join(look.get("gear", [])):
+            _part(name + "_shield", root, _cube, (0.5, 0.08, 1.05), scale=(0.04, 0.55, 1.0),
+                  mat=_cmat("shield", (0.05, 0.05, 0.05), 0.4), smooth=False)
+
+    # голова и головной убор
+    covered = htype in ("balaclava", "shemagh", "hood", "bag")
+    _part(name + "_head", root, _sphere, head_c, scale=(0.115, 0.1, 0.13), mat=m_head if covered else m_skin)
+    if htype.startswith("helmet"):
+        _part(name + "_helmet", root, _sphere, head_c + Vector((-0.005, 0, 0.045)), scale=(0.14, 0.13, 0.115), mat=m_head)
+        if head.get("extra") and ("ПНВ" in head["extra"] or "забрало" in head["extra"] or "маска" in head["extra"]):
+            _part(name + "_visor", root, _cube, head_c + Vector((0.12, 0, 0.0)), scale=(0.02, 0.18, 0.12),
+                  mat=_cmat("visor", (0.02, 0.02, 0.02), 0.2, 0.3), smooth=False)
+    elif htype == "cap":
+        _part(name + "_cap", root, _cyl, head_c + Vector((0, 0, 0.08)), scale=(0.118, 0.108, 0.06), mat=m_head)
+        _part(name + "_brim", root, _cube, head_c + Vector((0.13, 0, 0.065)), scale=(0.1, 0.16, 0.012), mat=m_head, smooth=False)
+    elif htype == "beanie":
+        _part(name + "_beanie", root, _sphere, head_c + Vector((0, 0, 0.04)), scale=(0.122, 0.108, 0.11), mat=m_head)
+    elif htype == "bandana":
+        _part(name + "_bandana", root, _cyl, head_c + Vector((0, 0, 0.05)), scale=(0.118, 0.105, 0.05), mat=m_head)
+    elif htype == "hair":
+        _part(name + "_hair", root, _sphere, head_c + Vector((-0.015, 0, 0.03)), scale=(0.118, 0.105, 0.115), mat=m_head)
+    elif htype == "hood":
+        _part(name + "_hood", root, _sphere, head_c + Vector((-0.02, 0, 0.01)), scale=(0.135, 0.125, 0.15), mat=m_head)
+    return root
+
+
 def build_people_and_markers():
-    cloth = {"enemy": simple_mat("cloth_dark", (0.025, 0.025, 0.028), 0.95),
-             "hostage": simple_mat("cloth_light", (0.32, 0.29, 0.25), 0.95),
-             "squad": simple_mat("cloth_police", (0.015, 0.02, 0.045), 0.85),
-             "player": simple_mat("cloth_police", (0.015, 0.02, 0.045), 0.85)}
     for i, s in enumerate(M.get("spawns", []), 1):
         t = s["type"]
         base = P(s["x"], s["y"], s["z"])
@@ -647,7 +721,34 @@ def build_people_and_markers():
         if t == "player":
             continue  # игрок — это камера
         human("Human%02d" % i, base, s.get("yaw", 0), "sit" if t == "hostage" else "stand",
-              cloth.get(t, cloth["enemy"]), COL_PEOPLE)
+              LOOKS.get(s.get("look")), COL_PEOPLE)
+
+
+def build_lineup():
+    """Отдельная «шеренга» всех персонажей для кадра-представления (далеко от карты)."""
+    COL_LINE = new_col("Lineup")
+    groups = [("agent", 0), ("terrorist", 1), ("leader", 1), ("hostage", 2)]
+    rows = {0: [], 1: [], 2: []}
+    for c in ROSTER["characters"]:
+        for fac, row in groups:
+            if c["faction"] == fac:
+                rows[row].append(c)
+    origin = Vector((500, 500, 0))
+    floor = add_box("LineupFloor", origin + Vector((0, 0, -0.05)), (40, 30, 0.1), 0, "concrete", col=COL_LINE, bevel=0)
+    wall = add_box("LineupWall", origin + Vector((0, 9, 3)), (40, 0.2, 6), 0, "plaster", col=COL_LINE, bevel=0)
+    for row, chars in rows.items():
+        n = len(chars)
+        for k, c in enumerate(chars):
+            x = (k - (n - 1) / 2) * 1.25
+            y = 8 - row * 8
+            pose = "sit" if c["faction"] == "hostage" else "stand"
+            if pose == "sit":
+                place("plastic_monobloc_chair_01", origin + Vector((x, y, 0)), -90, 1.0, col=COL_LINE)
+            human("Line_" + c["id"], origin + Vector((x, y, 0)), 90, pose, c, COL_LINE)
+    for k, (dx, dy, e) in enumerate([(-6, -8, 700), (6, -8, 700), (0, 4, 500)]):
+        ld = bpy.data.lights.new("LineLight%d" % k, "AREA"); ld.energy = e; ld.size = 4
+        ob = bpy.data.objects.new("LineLight%d" % k, ld); COL_LINE.objects.link(ob)
+        ob.location = origin + Vector((dx, dy, 6)); aim(ob, origin + Vector((0, 0, 1)))
 
 
 # ---------------------------------------------------------------- свет и окружение
@@ -767,7 +868,7 @@ def render_cameras():
 
 
 for step in (build_world, build_floors, build_walls, build_stairs, build_boxes, build_props,
-             build_scatter, build_debris, build_lights, build_people_and_markers):
+             build_scatter, build_debris, build_lights, build_people_and_markers, build_lineup):
     print("==", step.__name__, flush=True)
     step()
 print("моделей загружено:", len([m for m in _models.values() if m]), flush=True)

@@ -1,0 +1,21 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.5",
+	"Category": "",
+	"Description": "Tactical bodycam-style FPS",
+	"Modules": [
+		{
+			"Name": "OperationGame",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": ["Engine"]
+		}
+	],
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "GeometryCollectionPlugin", "Enabled": true },
+		{ "Name": "Fracture", "Enabled": true },
+		{ "Name": "Interchange", "Enabled": true }
+	]
+}

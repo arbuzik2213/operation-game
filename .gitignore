@@ -2,3 +2,9 @@
 __pycache__/
 .tmp/
 Assets/
+Unreal/OperationGame/Binaries/
+Unreal/OperationGame/Intermediate/
+Unreal/OperationGame/Saved/
+Unreal/OperationGame/DerivedDataCache/
+Unreal/OperationGame/.vs/
+Unreal/OperationGame/*.sln
