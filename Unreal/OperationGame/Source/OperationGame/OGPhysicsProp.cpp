@@ -1,5 +1,7 @@
 #include "OGPhysicsProp.h"
 
+#include "OGAudio.h"
+
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/DamageEvents.h"
@@ -29,6 +31,19 @@ void AOGPhysicsProp::BeginPlay()
 	Super::BeginPlay();
 	ApplyPhysicsSettings();
 	Mesh->OnComponentHit.AddDynamic(this, &AOGPhysicsProp::OnMeshHit);
+	if (!ImpactSound && ImpactEvent.IsNone() && Mesh->GetStaticMesh())
+	{
+		// звук удара по названию модели
+		const FString N = Mesh->GetStaticMesh()->GetName().ToLower();
+		if (N.Contains(TEXT("can")) || N.Contains(TEXT("food"))) ImpactEvent = TEXT("can_hit");
+		else if (N.Contains(TEXT("bottle")) || N.Contains(TEXT("plastic")) || N.Contains(TEXT("pastic"))) ImpactEvent = TEXT("bottle_hit");
+		else if (N.Contains(TEXT("cardboard")) || N.Contains(TEXT("notepad")) || N.Contains(TEXT("cigarette"))) ImpactEvent = TEXT("cardboard_hit");
+		else if (N.Contains(TEXT("barrel")) || N.Contains(TEXT("drum")) || N.Contains(TEXT("trash_can"))) ImpactEvent = TEXT("barrel_hit");
+		else if (N.Contains(TEXT("tyre")) || N.Contains(TEXT("tire"))) ImpactEvent = TEXT("tire_hit");
+		else if (N.Contains(TEXT("wood")) || N.Contains(TEXT("crate")) || N.Contains(TEXT("pallet"))) ImpactEvent = TEXT("wood_hit");
+		else if (N.Contains(TEXT("bag"))) ImpactEvent = TEXT("bag_rustle");
+		else ImpactEvent = TEXT("metal_hit");
+	}
 }
 
 void AOGPhysicsProp::ApplyPhysicsSettings()
@@ -56,11 +71,18 @@ void AOGPhysicsProp::OnMeshHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 {
 	const float Strength = NormalImpulse.Size() / FMath::Max(1.f, Mesh->GetMass());
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (ImpactSound && Strength > ImpactSoundThreshold && Now - LastImpactSoundTime > 0.12)
+	if ((ImpactSound || !ImpactEvent.IsNone()) && Strength > ImpactSoundThreshold && Now - LastImpactSoundTime > 0.12)
 	{
 		LastImpactSoundTime = Now;
 		const float Volume = FMath::Clamp(Strength / (ImpactSoundThreshold * 6.f), 0.15f, 1.f);
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, Hit.ImpactPoint, Volume, FMath::FRandRange(0.9f, 1.1f));
+		if (ImpactSound)
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, Hit.ImpactPoint, Volume, FMath::FRandRange(0.9f, 1.1f));
+		}
+		else
+		{
+			UOGAudio::Play(this, ImpactEvent, Hit.ImpactPoint, Volume, 0.1f);
+		}
 	}
 	if (BreakImpulse > 0.f && NormalImpulse.Size() > BreakImpulse)
 	{

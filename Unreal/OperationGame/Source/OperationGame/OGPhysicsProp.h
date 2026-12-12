@@ -44,6 +44,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Prop|Sound")
 	TObjectPtr<USoundBase> ImpactSound;
 
+	/** Если ImpactSound не задан — событие OGAudio (пусто: подобрать по названию модели) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Prop|Sound")
+	FName ImpactEvent;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Prop|Sound")
 	TObjectPtr<USoundBase> BreakSound;
 

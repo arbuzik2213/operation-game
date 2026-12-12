@@ -59,10 +59,16 @@ protected:
 	void CrouchToggle();
 	void ToggleDebug();
 	void FireOnce();
+	void Footstep();
+	void UpdateIndoor();
 
 	bool bFiring = false;
 	bool bDebugShots = false;
 	double LastShotTime = 0.0;
 	float BobPhase = 0.f;
 	float RecoilKick = 0.f;
+	double RunStartTime = -1.0;
+	double NextIndoorCheck = 0.0;
+	bool bIndoor = false;
+	bool bRunning = false;
 };

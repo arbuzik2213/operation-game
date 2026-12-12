@@ -1,5 +1,7 @@
 #include "OGPlayerCharacter.h"
 
+#include "OGAudio.h"
+
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
@@ -35,6 +37,8 @@ void AOGPlayerCharacter::BeginPlay()
 	Headgear->SetOwnerNoSee(true);
 	Vest->SetOwnerNoSee(true);
 	WeaponMesh->SetOwnerNoSee(true);
+	// начало операции: щелчок рации
+	UOGAudio::Play2D(this, TEXT("radio_squelch"), 0.8f);
 }
 
 void AOGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* In)
@@ -74,8 +78,60 @@ void AOGPlayerCharacter::Turn(float V) { AddControllerYawInput(V); }
 void AOGPlayerCharacter::LookUp(float V) { AddControllerPitchInput(V); }
 void AOGPlayerCharacter::FirePressed() { bFiring = true; FireOnce(); }
 void AOGPlayerCharacter::FireReleased() { bFiring = false; }
-void AOGPlayerCharacter::RunPressed() { GetCharacterMovement()->MaxWalkSpeed = RunSpeed; }
-void AOGPlayerCharacter::RunReleased() { GetCharacterMovement()->MaxWalkSpeed = WalkSpeed; }
+void AOGPlayerCharacter::RunPressed()
+{
+	GetCharacterMovement()->MaxWalkSpeed = RunSpeed;
+	bRunning = true;
+	RunStartTime = GetWorld()->GetTimeSeconds();
+}
+
+void AOGPlayerCharacter::RunReleased()
+{
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	// после долгого бега — одышка
+	if (bRunning && GetWorld()->GetTimeSeconds() - RunStartTime > 5.0)
+	{
+		UOGAudio::Play2D(this, TEXT("breath_run"), 0.35f);
+	}
+	bRunning = false;
+}
+
+void AOGPlayerCharacter::Footstep()
+{
+	FHitResult Hit;
+	FCollisionQueryParams P(SCENE_QUERY_STAT(OGFootstep), true, this);
+	const FVector Start = GetActorLocation();
+	const FVector End = Start - FVector(0, 0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 40.f);
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, P))
+	{
+		return;
+	}
+	const FName Surf = UOGAudio::SurfaceFromHit(Hit);
+	const FName Ev = Surf == TEXT("metal") ? FName(TEXT("foot_metal"))
+	               : Surf == TEXT("gravel") ? FName(TEXT("foot_gravel"))
+	               : FName(TEXT("foot_concrete"));
+	const float Speed = GetVelocity().Size2D();
+	const float Vol = bIsCrouched ? 0.4f : FMath::GetMappedRangeValueClamped(FVector2D(100.f, RunSpeed), FVector2D(0.6f, 1.3f), Speed);
+	UOGAudio::Play(this, Ev, Hit.ImpactPoint, Vol, 0.08f);
+	if (Speed > WalkSpeed + 50.f && FMath::FRand() < 0.5f)
+	{
+		UOGAudio::Play(this, TEXT("gear_rattle"), GetActorLocation(), 1.f, 0.1f);
+	}
+}
+
+void AOGPlayerCharacter::UpdateIndoor()
+{
+	// под крышей — эхо зала
+	FHitResult Hit;
+	FCollisionQueryParams P(SCENE_QUERY_STAT(OGIndoor), true, this);
+	const FVector Start = BodyCam->GetComponentLocation();
+	const bool bNow = GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + FVector(0, 0, 2500.f), ECC_Visibility, P);
+	if (bNow != bIndoor)
+	{
+		bIndoor = bNow;
+		UOGAudio::SetIndoorReverb(this, bIndoor);
+	}
+}
 void AOGPlayerCharacter::ToggleDebug() { bDebugShots = !bDebugShots; }
 
 void AOGPlayerCharacter::CrouchToggle()
@@ -113,7 +169,19 @@ void AOGPlayerCharacter::Tick(float Dt)
 	// покачивание камеры при ходьбе + крен как у криво висящей камеры
 	const float Speed = GetVelocity().Size2D();
 	const bool bGround = GetCharacterMovement()->IsMovingOnGround();
+	const float PrevPhase = BobPhase;
 	BobPhase += Dt * (bGround ? Speed / 45.f : 0.f);
+	// шаг — каждый полупериод покачивания
+	if (bGround && Speed > 40.f && FMath::FloorToInt(BobPhase / PI) != FMath::FloorToInt(PrevPhase / PI))
+	{
+		Footstep();
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now >= NextIndoorCheck)
+	{
+		NextIndoorCheck = Now + 0.5;
+		UpdateIndoor();
+	}
 	const float Amt = FMath::Clamp(Speed / RunSpeed, 0.f, 1.f) * BobAmount;
 	const float Base = bIsCrouched ? ChestHeight * 0.55f : ChestHeight;
 	const FVector Loc(18.f, 6.f + FMath::Sin(BobPhase) * Amt, Base + FMath::Abs(FMath::Cos(BobPhase)) * Amt * 1.3f);

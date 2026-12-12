@@ -1990,5 +1990,123 @@
   "russian_food_cans_01",
   "office_notepads",
   "cigarette_pack"
+ ],
+ "ambience": [
+  {
+   "event": "amb_warehouse",
+   "x": 30,
+   "y": 30,
+   "z": 5,
+   "loop": true,
+   "volume": 0.6,
+   "radius": 4500,
+   "note": "гул пустого зала"
+  },
+  {
+   "event": "amb_warehouse",
+   "x": 60,
+   "y": 17,
+   "z": 5,
+   "loop": true,
+   "volume": 0.4,
+   "radius": 1500,
+   "note": "офис"
+  },
+  {
+   "event": "amb_wind",
+   "x": 45,
+   "y": 36,
+   "z": 3,
+   "loop": true,
+   "volume": 0.3,
+   "radius": 0,
+   "note": "ветер везде, тихо"
+  },
+  {
+   "event": "amb_wind",
+   "x": 45,
+   "y": 62,
+   "z": 3,
+   "loop": true,
+   "volume": 0.5,
+   "radius": 3500,
+   "note": "ветер во дворе"
+  },
+  {
+   "event": "amb_city",
+   "x": 45,
+   "y": 36,
+   "z": 3,
+   "loop": true,
+   "volume": 0.18,
+   "radius": 0,
+   "note": "город вдали"
+  },
+  {
+   "event": "amb_buzz",
+   "x": 20,
+   "y": 35,
+   "z": 8,
+   "loop": true,
+   "volume": 0.35,
+   "radius": 900,
+   "note": "мигающая лампа в зале"
+  },
+  {
+   "event": "amb_buzz",
+   "x": 55,
+   "y": 17,
+   "z": 3.3,
+   "loop": true,
+   "volume": 0.3,
+   "radius": 700,
+   "note": "лампа в офисе"
+  },
+  {
+   "event": "amb_buzz",
+   "x": 17,
+   "y": 16,
+   "z": 3.6,
+   "loop": true,
+   "volume": 0.3,
+   "radius": 700,
+   "note": "холодильник"
+  },
+  {
+   "event": "amb_dog",
+   "x": 95,
+   "y": 85,
+   "z": 0,
+   "loop": false,
+   "volume": 0.5,
+   "radius": 9000,
+   "min": 20,
+   "max": 50,
+   "note": "собаки за забором"
+  },
+  {
+   "event": "amb_siren",
+   "x": 45,
+   "y": 36,
+   "z": 0,
+   "loop": false,
+   "volume": 0.2,
+   "radius": 0,
+   "min": 60,
+   "max": 150,
+   "note": "сирены вдали"
+  },
+  {
+   "event": "radio_squelch",
+   "x": 42,
+   "y": 21,
+   "z": 1,
+   "loop": false,
+   "volume": 0.6,
+   "radius": 1200,
+   "min": 12,
+   "max": 35,
+   "note": "рация у террористов на столе"
+  }
  ]
 }

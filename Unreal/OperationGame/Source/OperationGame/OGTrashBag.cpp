@@ -1,5 +1,7 @@
 #include "OGTrashBag.h"
 
+#include "OGAudio.h"
+
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DamageEvents.h"
@@ -73,6 +75,11 @@ void AOGTrashBag::Tear(FVector FromLocation)
 	if (TearSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, TearSound, Center);
+	}
+	else
+	{
+		UOGAudio::Play(this, TEXT("bag_tear"), Center);
+		UOGAudio::PlayDelayed(this, TEXT("bag_rustle"), Center, 0.15f, 0.7f);
 	}
 
 	for (const FOGSpill& Item : Contents)

@@ -335,6 +335,53 @@ def build_fixtures(m):
             spawn_model(li["fixture"], ue(li["x"], li["y"], li["z"] + 0.03), 0, 1.0, folder="Map/Lights")
 
 
+# ------------------------------------------------------------------ звук
+AUDIO_DIR = os.path.join(HERE, "..", "Audio")
+
+
+def import_audio(m):
+    """Импорт Audio/<событие>/*.wav в /Game/Audio/<событие>/ (один раз)."""
+    if not os.path.isdir(AUDIO_DIR):
+        unreal.log_warning("Нет папки Audio — звуки не импортированы")
+        return
+    tasks = []
+    for ev in sorted(os.listdir(AUDIO_DIR)):
+        d = os.path.join(AUDIO_DIR, ev)
+        if ev.startswith("_") or not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(".wav"):
+                continue
+            dest = "/Game/Audio/" + ev
+            if unreal.EditorAssetLibrary.does_asset_exist(dest + "/" + f[:-4]):
+                continue
+            t = unreal.AssetImportTask()
+            t.set_editor_property("filename", os.path.abspath(os.path.join(d, f)))
+            t.set_editor_property("destination_path", dest)
+            t.set_editor_property("automated", True)
+            t.set_editor_property("save", True)
+            tasks.append(t)
+    if tasks:
+        asset_tools.import_asset_tasks(tasks)
+        unreal.log("Импортировано звуков: %d" % len(tasks))
+
+
+def build_ambience(m):
+    cls = og_class("OGAmbientEmitter")
+    if not cls:
+        return
+    for i, a in enumerate(m.get("ambience", [])):
+        act = eas.spawn_actor_from_class(cls, ue(a["x"], a["y"], a.get("z", 2)))
+        act.set_editor_property("event", a["event"])
+        act.set_editor_property("loop", bool(a.get("loop", True)))  # bLoop в Python — loop
+        act.set_editor_property("volume", float(a.get("volume", 0.5)))
+        act.set_editor_property("radius", float(a.get("radius", 3000)))  # см, 0 — звучит везде
+        act.set_editor_property("min_interval", float(a.get("min", 15)))
+        act.set_editor_property("max_interval", float(a.get("max", 40)))
+        act.set_actor_label("Amb_%02d_%s" % (i, a["event"]))
+        act.set_folder_path("Map/Audio")
+
+
 def plan_yaw_to_ue(yaw):
     a = math.radians(yaw)
     px, py = math.cos(a), math.sin(a)   # направление на плане
@@ -459,10 +506,10 @@ def main():
                 eas.destroy_actor(a)
     else:
         les.new_level(level)
-    with unreal.ScopedSlowTask(10, "Строю карту " + m["name"]) as task:
+    with unreal.ScopedSlowTask(12, "Строю карту " + m["name"]) as task:
         task.make_dialog(True)
-        for step in (build_environment, build_floors, build_walls, build_stairs,
-                     build_boxes, build_props, build_scatter, build_fixtures, build_lights, build_spawns):
+        for step in (import_audio, build_environment, build_floors, build_walls, build_stairs,
+                     build_boxes, build_props, build_scatter, build_fixtures, build_lights, build_spawns, build_ambience):
             task.enter_progress_frame(1, step.__name__)
             step(m)
     les.save_current_level()

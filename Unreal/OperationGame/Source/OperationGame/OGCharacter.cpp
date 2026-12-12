@@ -1,6 +1,7 @@
 #include "OGCharacter.h"
 
 #include "OGRoster.h"
+#include "OGAudio.h"
 #include "Animation/AnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -387,6 +388,7 @@ void AOGCharacter::Die(FVector HitDirection, FVector HitLocation, FName HitBone)
 	Body->SetAllBodiesSimulatePhysics(true);
 	Body->WakeAllRigidBodies();
 	Body->AddImpulseAtLocation(HitDirection.GetSafeNormal() * 9000.f, HitLocation, HitBone);
+	UOGAudio::PlayDelayed(this, TEXT("body_fall"), GetActorLocation() - FVector(0, 0, 80.f), 0.45f, 1.f);
 
 	// оружие выпадает из рук и падает с физикой
 	if (WeaponMesh->IsVisible())

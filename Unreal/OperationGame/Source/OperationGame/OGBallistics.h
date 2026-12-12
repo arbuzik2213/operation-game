@@ -19,6 +19,10 @@ struct FOGWeaponStats
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon") float SpreadDeg = 0.4f;
 	/** Отдача вверх в градусах */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon") float Recoil = 0.6f;
+	/** Звук выстрела (событие OGAudio) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon") FName ShotSound = TEXT("shot_rifle");
+	/** Помповое: после выстрела передёргивание */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Weapon") bool bPump = false;
 };
 
 UCLASS()
