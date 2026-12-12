@@ -38,6 +38,21 @@ def process(key, cfg):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     src = os.path.join(REPO, cfg["src"])
     bpy.ops.import_scene.gltf(filepath=src)
+    # модели со скелетом (анимации перезарядки): ставим позу покоя и «запекаем» её в меш,
+    # иначе после удаления скелета детали разлетаются
+    arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    for a in arms:
+        a.animation_data_clear()
+        a.data.pose_position = "REST"
+    skinned = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.modifiers]
+    if skinned:
+        bpy.context.view_layer.update()
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in skinned:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = skinned[0]
+        bpy.ops.object.convert(target="MESH")
+        print("ОРУЖИЕ %s: запечён скелет у %d объектов" % (key, len(skinned)), flush=True)
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     if cfg.get("keep"):
         meshes = [o for o in meshes if any(k in o.name for k in cfg["keep"])]
