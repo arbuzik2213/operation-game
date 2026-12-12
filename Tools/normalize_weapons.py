@@ -41,6 +41,11 @@ def process(key, cfg):
     # модели со скелетом (анимации перезарядки): ставим позу покоя и «запекаем» её в меш,
     # иначе после удаления скелета детали разлетаются
     arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    # служебные фигуры костей (Icosphere и т.п.), которые импортёр создаёт сам — не часть модели
+    shapes = {pb.custom_shape for a in arms for pb in a.pose.bones if pb.custom_shape}
+    for o in list(bpy.context.scene.objects):
+        if o in shapes or (o.type == "MESH" and o.parent is None and o.name.startswith("Icosphere") and arms):
+            bpy.data.objects.remove(o, do_unlink=True)
     for a in arms:
         a.animation_data_clear()
         a.data.pose_position = "REST"
@@ -146,8 +151,9 @@ def process(key, cfg):
     print("ОРУЖИЕ %-12s %d объектов -> %.2f x %.2f x %.2f м  %s" % (key, len(kept), d.x, d.y, d.z, out), flush=True)
 
 
+ONLY = sys.argv[sys.argv.index("--") + 2:]  # можно передать id оружия, чтобы обработать только их
 for key, cfg in CFG.items():
-    if key.startswith("_"):
+    if key.startswith("_") or (ONLY and key not in ONLY):
         continue
     try:
         process(key, cfg)
