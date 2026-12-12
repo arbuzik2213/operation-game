@@ -1,0 +1,12 @@
+{
+ "_comment": "Исходники оружия -> нормализованные Weapons/game/<id>.glb (ствол вдоль +X, верх +Z, центр в 0, реальный размер в метрах). keep — оставить только объекты с такими подстроками в имени. tip=thick — к +X смотрит толстый конец (кувалда).",
+ "carbine":      {"src": "Weapons/carbine/carbine.glb", "length": 0.84, "title": "M4 Carbine", "author": "jeandiz", "license": "CC-BY 4.0"},
+ "ak":           {"src": "Weapons/ak/ak.glb", "length": 0.88, "title": "AKM Assault Rifle", "author": "kennethtzh", "license": "CC-BY 4.0"},
+ "shotgun":      {"src": "Weapons/shotgun/shotgun.glb", "length": 1.0, "title": "Remington 870 Police Magnum", "author": "haoliu95", "license": "CC-BY 4.0"},
+ "smg":          {"src": "Weapons/smg/smg.glb", "length": 0.68, "title": "HK MP5 SMG", "author": "dani-zzz", "license": "CC-BY 4.0"},
+ "svd":          {"src": "Weapons/svd/svd.glb", "length": 1.22, "title": "SVD (Dragunov)", "author": "WillyG99", "license": "CC-BY 4.0"},
+ "dmr":          {"src": "Weapons/dmr/dmr.glb", "length": 0.95, "title": "Mk14 EBR", "author": "TastyTony", "license": "CC-BY 4.0"},
+ "pistol":       {"src": "Weapons/pistol/service_pistol.gltf", "length": 0.215, "keep": ["pistol_a", "slide_a", "magazine_loaded", "hammer_a", "trigger_a"], "title": "Service Pistol", "author": "Poly Haven", "license": "CC0"},
+ "shield":       {"src": "Weapons/shield/shield.glb", "height": 0.95, "kind": "shield", "title": "Ballistic Shield", "author": "twilightfox", "license": "CC-BY 4.0"},
+ "sledgehammer": {"src": "Weapons/sledgehammer/sledgehammer_01.gltf", "length": 0.9, "tip": "thick", "kind": "tool", "title": "Sledgehammer 01", "author": "Poly Haven", "license": "CC0"}
+}

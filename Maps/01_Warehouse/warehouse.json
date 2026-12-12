@@ -1369,6 +1369,22 @@
    "fx": false
   },
   {
+   "name": "00d_weapons",
+   "pos": [
+    500,
+    -467.5,
+    2.7
+   ],
+   "look": [
+    500,
+    -470.1,
+    0.9
+   ],
+   "lens": 26,
+   "exposure": 0.3,
+   "fx": false
+  },
+  {
    "name": "01_overview",
    "pos": [
     95,

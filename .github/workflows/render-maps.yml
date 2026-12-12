@@ -10,6 +10,10 @@ on:
       - "Tools/fetch_assets.py"
       - "Tools/maplib.py"
       - "Characters/**"
+      - "Weapons/**"
+      - "!Weapons/game/**"
+      - "Tools/weapons.json"
+      - "Tools/normalize_weapons.py"
       - "Unreal/OperationGame/Content/Data/characters.json"
       - ".github/workflows/render-maps.yml"
   workflow_dispatch:
@@ -54,6 +58,13 @@ jobs:
       - name: Fetch Poly Haven assets
         run: python3 Tools/fetch_assets.py Assets Maps/*/*.json
 
+      - name: Normalize weapons
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
+          ./blender/blender -b --factory-startup -P Tools/normalize_weapons.py -- . 2>&1 | grep -E "ОРУЖИЕ|ОШИБКА|Error"
+      - uses: actions/upload-artifact@v4
+        with: { name: weapons-game, path: Weapons/game/ }
+
       - name: Build matrix (one job per camera)
         id: m
         run: |
@@ -83,6 +94,8 @@ jobs:
           path: Assets
           key: assets-${{ hashFiles('Tools/assets.json', 'Maps/**/*.json', 'Tools/fetch_assets.py') }}
           fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with: { name: weapons-game, path: Weapons/game }
       - name: System libs
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6
       - name: Render ${{ matrix.cam }}
@@ -100,6 +113,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: raw-*, path: raw, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: weapons-game, path: Weapons/game }
       - name: Bodycam filter
         run: |
           pip install -q pillow numpy
@@ -114,9 +129,10 @@ jobs:
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
           cp -r Renders /tmp/new_renders
+          cp -r Weapons/game /tmp/new_weapons
           git fetch -q origin main
           git reset -q --hard origin/main
-          mkdir -p Renders && cp -r /tmp/new_renders/. Renders/
-          git add Renders
+          mkdir -p Renders Weapons/game && cp -r /tmp/new_renders/. Renders/ && cp -r /tmp/new_weapons/. Weapons/game/
+          git add Renders Weapons/game
           git commit -m "Renders [skip ci]" || echo "nothing to commit"
           git push origin HEAD:main

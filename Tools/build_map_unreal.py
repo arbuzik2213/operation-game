@@ -341,6 +341,37 @@ def plan_yaw_to_ue(yaw):
     return math.degrees(math.atan2(px, -py))  # UE: X=-y, Y=x
 
 
+_weapons = None
+
+
+def weapon_meshes():
+    """Импорт нормализованного оружия Weapons/game/*.glb -> {имя: StaticMesh} для OGCharacter."""
+    global _weapons
+    if _weapons is not None:
+        return _weapons
+    _weapons = {}
+    wdir = os.path.join(HERE, "..", "Weapons", "game")
+    names = {"carbine": "carbine", "ak": "ak", "shotgun": "shotgun", "smg": "smg", "svd": "svd", "dmr": "dmr", "pistol": "pistol"}
+    for look_name, file_name in names.items():
+        path = os.path.abspath(os.path.join(wdir, file_name + ".glb"))
+        if not os.path.exists(path):
+            continue
+        folder = "/Game/Weapons/" + file_name
+        if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+            task = unreal.AssetImportTask()
+            task.set_editor_property("filename", path)
+            task.set_editor_property("destination_path", folder)
+            task.set_editor_property("automated", True)
+            task.set_editor_property("save", True)
+            asset_tools.import_asset_tasks([task])
+        for a in unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False):
+            obj = unreal.EditorAssetLibrary.load_asset(a)
+            if isinstance(obj, unreal.StaticMesh):
+                _weapons[look_name] = obj
+                break
+    return _weapons
+
+
 def build_spawns(m):
     """Игрок — PlayerStart. Остальные — OGCharacter с внешностью из characters.json."""
     char_cls = og_class("OGCharacter")
@@ -351,6 +382,9 @@ def build_spawns(m):
         elif s["type"] in ("enemy", "squad", "hostage") and char_cls and s.get("look"):
             a = eas.spawn_actor_from_class(char_cls, ue(s["x"], s["y"], s["z"] + 0.92), rot)
             a.set_editor_property("look_id", s["look"])
+            wm = weapon_meshes()
+            if wm:
+                a.set_editor_property("weapon_meshes", wm)
             a.call_method("ApplyLook")
         else:
             a = eas.spawn_actor_from_class(unreal.TargetPoint, ue(s["x"], s["y"], s["z"] + 0.95), rot)

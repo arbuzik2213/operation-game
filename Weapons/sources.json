@@ -1,0 +1,73 @@
+{
+ "carbine": {
+  "uid": "a747ebdbb3d941ecb09b459c62865a75",
+  "name": "Classic M4",
+  "author": "jeandiz",
+  "lic": "CC Attribution",
+  "faces": 28478,
+  "likes": 513,
+  "thumb": "https://media.sketchfab.com/models/a747ebdbb3d941ecb09b459c62865a75/thumbnails/70f36d519cbb445d910d067672a17956/d95372f0b8c54e5fab1be3ae20fac83a.jpeg"
+ },
+ "ak": {
+  "uid": "8b6ce77441f8446786e0680d61d327db",
+  "name": "AKM Assault Rifle | Game Ready Model",
+  "author": "kennethtzh",
+  "lic": "CC Attribution",
+  "faces": 16231,
+  "likes": 593,
+  "thumb": "https://media.sketchfab.com/models/8b6ce77441f8446786e0680d61d327db/thumbnails/a4b434541135401f9c585443710f0b11/30c7d19aa786448e98898c897ddf70c8.jpeg"
+ },
+ "shotgun": {
+  "uid": "eea11de7e9d24b6683962b8388c319eb",
+  "name": "Remington 870 Police Magnum 12 Gauge Shotgun",
+  "author": "haoliu95",
+  "lic": "CC Attribution",
+  "faces": 17476,
+  "likes": 393,
+  "thumb": "https://media.sketchfab.com/models/eea11de7e9d24b6683962b8388c319eb/thumbnails/cd9ff542875e4c55acd98a75eeb6755d/543841af69314bb2bdaecb931d31aa13.jpeg"
+ },
+ "smg": {
+  "uid": "fad0226e1dcf4af180f707a5509d3a4e",
+  "name": "HK MP5 SMG",
+  "author": "dani-zzz",
+  "lic": "CC Attribution",
+  "faces": 32178,
+  "likes": 382,
+  "thumb": "https://media.sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e/thumbnails/01dad08d1fd2478abd0c69c8687363bf/bad277a78ee348bd8a837a2bf2537383.jpeg"
+ },
+ "svd": {
+  "uid": "d4a9412275aa4974b146ad8ce9dc5fc2",
+  "name": "SVD (Dragunov) *Updated*",
+  "author": "WillyG99",
+  "lic": "CC Attribution",
+  "faces": 21474,
+  "likes": 245,
+  "thumb": "https://media.sketchfab.com/models/d4a9412275aa4974b146ad8ce9dc5fc2/thumbnails/6364171b8f3b432f91a9f6fce599c109/1024x576.jpeg"
+ },
+ "dmr": {
+  "uid": "0dc89b4028ef4a1bbc1ed2ec077f3d21",
+  "name": "Low-Poly Mk14 EBR",
+  "author": "TastyTony",
+  "lic": "CC Attribution",
+  "faces": 11746,
+  "likes": 245,
+  "thumb": "https://media.sketchfab.com/models/0dc89b4028ef4a1bbc1ed2ec077f3d21/thumbnails/95662adf74d14882a079c357bfa46bf7/f7203e2988834900aba77429af2afbbf.jpeg"
+ },
+ "pistol": {
+  "uid": "polyhaven:service_pistol",
+  "name": "Service Pistol",
+  "author": "Poly Haven",
+  "lic": "CC0",
+  "faces": 0,
+  "thumb": "https://cdn.polyhaven.com/asset_img/thumbs/service_pistol.png?width=480&height=300"
+ },
+ "shield": {
+  "uid": "e68fd1b8e83d440fbc95154f76e29d1d",
+  "name": "Баллистический Щит/Ballistic Shield (Blender)",
+  "author": "twilightfox",
+  "lic": "CC Attribution",
+  "faces": 4464,
+  "likes": 184,
+  "thumb": "https://media.sketchfab.com/models/e68fd1b8e83d440fbc95154f76e29d1d/thumbnails/112568db39dc42ffa6dc506625e53aa5/67e55c8c12974958bceaef422379a7bc.jpeg"
+ }
+}

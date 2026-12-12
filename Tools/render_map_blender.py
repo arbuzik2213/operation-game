@@ -12,7 +12,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 MAP_PATH, OUT_DIR, ASSETS = argv[0], argv[1], argv[2]
@@ -378,7 +378,7 @@ def char_glb(look_id):
     return p if os.path.exists(p) else None
 
 
-def load_model(name, path=None):
+def load_model(name, path=None, pivot="bottom"):
     if name in _models:
         return _models[name]
     path = path or os.path.join(ASSETS, "models", name, name + ".gltf")
@@ -403,7 +403,7 @@ def load_model(name, path=None):
         for v in o.bound_box:
             w = o.matrix_world @ Vector(v)
             mn = Vector(map(min, mn, w)); mx = Vector(map(max, mx, w))
-    col.instance_offset = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z))
+    col.instance_offset = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z if pivot == "bottom" else (mn.z + mx.z) / 2))
     info = {"col": col, "size": mx - mn}
     _models[name] = info
     return info
@@ -593,6 +593,51 @@ def _band(name, root, a, b, along, color):
     return t
 
 
+WEAPON_DIR = os.path.join(HERE, "..", "Weapons", "game")
+
+
+def weapon(key, parent, loc, rot=(0, 0, 0), col=None):
+    """Нормализованное оружие (ствол +X, центр в 0), дочернее к parent, в его локальных осях."""
+    path = os.path.join(WEAPON_DIR, key + ".glb")
+    if not os.path.exists(path):
+        return None
+    info = load_model("w_" + key, path, pivot="center")
+    if not info:
+        return None
+    e = bpy.data.objects.new("W_" + key, None)
+    e.instance_type = "COLLECTION"
+    e.instance_collection = info["col"]
+    (col or parent.users_collection[0]).objects.link(e)
+    e.parent = parent
+    e.location = loc
+    e.rotation_euler = rot
+    return e
+
+
+def gear_for(look, root, statue=False):
+    """Оружие и снаряжение персонажа (из characters.json)."""
+    w = look.get("weapon")
+    gear = " ".join(look.get("gear", []))
+    L = {"pistol": 0.22, "smg": 0.68, "shotgun": 1.0, "dmr": 0.95, "svd": 1.22, "ak": 0.88}.get(w, 0.84)
+    key = {"carbine": "carbine", "ak": "ak", "shotgun": "shotgun", "smg": "smg", "svd": "svd", "dmr": "dmr", "pistol": "pistol"}.get(w)
+    placed = False
+    if key:
+        if statue:
+            if key == "pistol":
+                placed = weapon(key, root, (0.02, -0.2, 0.98), (math.radians(90), math.radians(-80), 0)) is not None
+            else:  # винтовка на ремне поперёк груди
+                rot = (Matrix.Rotation(math.radians(38), 4, "X") @ Matrix.Rotation(math.radians(90), 4, "Z")).to_euler()
+                placed = weapon(key, root, (0.2, 0.0, 1.12), rot) is not None
+        else:
+            loc = (0.4, 0.0, 1.25) if key == "pistol" else (0.26 + L * 0.25, 0.0, 1.24)
+            placed = weapon(key, root, loc) is not None
+    if "кувалда" in gear:
+        weapon("sledgehammer", root, (-0.2, 0.05, 1.15), (math.radians(12), math.radians(-90), 0))
+    if "щит" in gear:
+        weapon("shield", root, (0.5, 0.06, 1.0))
+    return placed
+
+
 def human(name, base, yaw_plan, pose, look, col):
     """Человек: метаболы (тело) + меши (голова, снаряжение). Локально X — вперёд, Y — влево."""
     look = look or {}
@@ -674,19 +719,13 @@ def human(name, base, yaw_plan, pose, look, col):
             if vt == "heavy_armor":
                 for sd in (1, -1):
                     _part(name + "_pad%d" % sd, root, _sphere, (0, sd * 0.24, 1.47), scale=(0.11, 0.09, 0.06), mat=vm)
-        # оружие
-        w = look.get("weapon")
-        if w:
-            L = {"pistol": 0.22, "smg": 0.6, "shotgun": 1.0, "dmr": 1.15, "svd": 1.2, "ak": 0.9}.get(w, 0.85)
-            gm = simple_mat("gun_metal", (0.02, 0.02, 0.02), 0.45, 0.6)
-            wood = _cmat("gunwood", (0.25, 0.12, 0.05), 0.6) if w in ("ak", "svd") else gm
-            _part(name + "_gun", root, _cube, (0.3 + L * 0.2, 0.02, 1.25), scale=(L, 0.05, 0.08), mat=gm, smooth=False)
-            if L > 0.3:
-                _part(name + "_stock", root, _cube, (0.3 - L * 0.2, 0.02, 1.22), scale=(0.22, 0.045, 0.11), mat=wood, smooth=False)
-                _part(name + "_mag", root, _cube, (0.38 + L * 0.1, 0.02, 1.15), scale=(0.06, 0.035, 0.16), mat=gm, smooth=False)
-        if "shield" in " ".join(look.get("gear", [])) or "щит" in " ".join(look.get("gear", [])):
-            _part(name + "_shield", root, _cube, (0.5, 0.08, 1.05), scale=(0.04, 0.55, 1.0),
-                  mat=_cmat("shield", (0.05, 0.05, 0.05), 0.4), smooth=False)
+        # оружие и снаряжение: настоящие модели, если есть; иначе — заглушки
+        if not gear_for(look, root):
+            w = look.get("weapon")
+            if w:
+                L = {"pistol": 0.22, "smg": 0.6, "shotgun": 1.0, "dmr": 1.15, "svd": 1.2, "ak": 0.9}.get(w, 0.85)
+                gm = simple_mat("gun_metal", (0.02, 0.02, 0.02), 0.45, 0.6)
+                _part(name + "_gun", root, _cube, (0.3 + L * 0.2, 0.02, 1.25), scale=(L, 0.05, 0.08), mat=gm, smooth=False)
 
     # голова и головной убор
     covered = htype in ("balaclava", "shemagh", "hood", "bag")
@@ -722,6 +761,13 @@ def place_character(look_id, base, yaw_plan, col):
     sc = hgt / max(info["size"].z, 1e-3)
     # у моделей из TRELLIS лицо смотрит в -Y Blender; поворачиваем на направление взгляда с плана
     place("char_" + look_id, base, -yaw_plan + 90, sc, col=col, path=path)
+    root = bpy.data.objects.new("Rig_" + look_id, None)
+    col.objects.link(root)
+    root.location = base
+    root.rotation_euler = (0, 0, math.radians(-yaw_plan))
+    k = hgt / 1.8
+    root.scale = (k, k, k)
+    gear_for(LOOKS.get(look_id) or {}, root, statue=True)
     return True
 
 
@@ -750,6 +796,24 @@ def build_people_and_markers():
             continue
         human("Human%02d" % i, base, s.get("yaw", 0), "sit" if t == "hostage" else "stand",
               LOOKS.get(s.get("look")), COL_PEOPLE)
+
+
+def build_weapon_showcase():
+    """Стол со всем оружием — для кадра-витрины."""
+    col = new_col("Showcase")
+    C = Vector((500, 470, 0))
+    add_box("ShowTable", C + Vector((0, 0, 0.45)), (1.6, 2.1, 0.9), 0, "wood", col=col, bevel=0.01)
+    add_box("ShowFloor", C + Vector((0, 0, -0.05)), (12, 12, 0.1), 0, "concrete", col=col, bevel=0)
+    root = bpy.data.objects.new("ShowRoot", None); col.objects.link(root); root.location = C + Vector((0, 0, 0.9))
+    keys = ["svd", "dmr", "shotgun", "ak", "carbine", "smg", "sledgehammer", "pistol"]
+    for n, k in enumerate(keys):
+        y = 0.85 - n * 0.24
+        weapon(k, root, (0, y, 0.04), (math.radians(90), 0, 0), col=col)
+    weapon("shield", root, (0.55, -1.25, 0.0), (math.radians(-75), 0, math.radians(90)), col=col)
+    for k2, (dx, dy, e) in enumerate([(-2, -3, 300), (2, -3, 200), (0, 2, 150)]):
+        ld = bpy.data.lights.new("ShowLight%d" % k2, "AREA"); ld.energy = e; ld.size = 2
+        ob = bpy.data.objects.new("ShowLight%d" % k2, ld); col.objects.link(ob)
+        ob.location = C + Vector((dx, dy, 3)); aim(ob, C + Vector((0, 0, 0.9)))
 
 
 def build_lineup():
@@ -898,7 +962,7 @@ def render_cameras():
 
 
 for step in (build_world, build_floors, build_walls, build_stairs, build_boxes, build_props,
-             build_scatter, build_debris, build_lights, build_people_and_markers, build_lineup):
+             build_scatter, build_debris, build_lights, build_people_and_markers, build_lineup, build_weapon_showcase):
     print("==", step.__name__, flush=True)
     step()
 print("моделей загружено:", len([m for m in _models.values() if m]), flush=True)
