@@ -42,16 +42,23 @@ def process(key, cfg):
     if cfg.get("keep"):
         meshes = [o for o in meshes if any(k in o.name for k in cfg["keep"])]
     # отбрасываем лишнее, что лежит в стороне от основного корпуса (разложенные обвесы, патроны)
-    sizes = {o: (Vector(o.dimensions)).length for o in meshes}
-    main = max(meshes, key=lambda o: sizes[o])
-    mmn, mmx = bbox(world_verts([main]))
+    # размеры считаем в мире (с учётом масштаба родителей), а не по локальным dimensions
+    wb = {o: bbox(world_verts([o])) for o in meshes}
+    main = max(meshes, key=lambda o: (wb[o][1] - wb[o][0]).length)
+    mmn, mmx = wb[main]
     pad = (mmx - mmn).length * 0.25
     kept = []
     for o in meshes:
-        omn, omx = bbox(world_verts([o]))
+        omn, omx = wb[o]
         c = (omn + omx) / 2
         if all(mmn[i] - pad <= c[i] <= mmx[i] + pad for i in range(3)):
             kept.append(o)
+    # защита: если фильтр отрезал больше половины длины модели — оставляем всё
+    amn, amx = bbox(world_verts(meshes))
+    kmn, kmx = bbox(world_verts(kept))
+    if max(kmx - kmn) < 0.5 * max(amx - amn):
+        print("ОРУЖИЕ %s: фильтр слишком строгий, оставляю все детали" % key, flush=True)
+        kept = list(meshes)
     for o in list(bpy.context.scene.objects):
         if o not in kept and o.type == "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
