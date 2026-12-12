@@ -367,10 +367,21 @@ def build_stairs():
 _models = {}
 
 
-def load_model(name):
+CHAR_DIR = os.path.join(HERE, "..", "Characters")
+
+
+def char_glb(look_id):
+    """Готовая 3D-модель персонажа (Characters/<id>.glb), если есть."""
+    if not look_id:
+        return None
+    p = os.path.join(CHAR_DIR, look_id + ".glb")
+    return p if os.path.exists(p) else None
+
+
+def load_model(name, path=None):
     if name in _models:
         return _models[name]
-    path = os.path.join(ASSETS, "models", name, name + ".gltf")
+    path = path or os.path.join(ASSETS, "models", name, name + ".gltf")
     if not os.path.exists(path):
         print("НЕТ МОДЕЛИ", name, flush=True)
         _models[name] = None
@@ -398,8 +409,8 @@ def load_model(name):
     return info
 
 
-def place(name, loc, rot_deg, scale=1.0, col=None, tilt=0.0):
-    info = load_model(name)
+def place(name, loc, rot_deg, scale=1.0, col=None, tilt=0.0, path=None):
+    info = load_model(name, path)
     if not info:
         return None
     e = bpy.data.objects.new(name + "_inst", None)
@@ -699,6 +710,21 @@ def human(name, base, yaw_plan, pose, look, col):
     return root
 
 
+def place_character(look_id, base, yaw_plan, col):
+    """Ставит готовую 3D-модель персонажа нужного роста. False — модели нет."""
+    path = char_glb(look_id)
+    if not path:
+        return False
+    info = load_model("char_" + look_id, path)
+    if not info:
+        return False
+    hgt = (LOOKS.get(look_id) or {}).get("height", 1.8)
+    sc = hgt / max(info["size"].z, 1e-3)
+    # у моделей из TRELLIS лицо смотрит в -Y Blender; поворачиваем на направление взгляда с плана
+    place("char_" + look_id, base, -yaw_plan + 90, sc, col=col, path=path)
+    return True
+
+
 def build_people_and_markers():
     for i, s in enumerate(M.get("spawns", []), 1):
         t = s["type"]
@@ -720,6 +746,8 @@ def build_people_and_markers():
         COL_MARK.objects.link(ob); ob.data.materials.append(mk)
         if t == "player":
             continue  # игрок — это камера
+        if t != "hostage" and place_character(s.get("look"), base, s.get("yaw", 0), COL_PEOPLE):
+            continue
         human("Human%02d" % i, base, s.get("yaw", 0), "sit" if t == "hostage" else "stand",
               LOOKS.get(s.get("look")), COL_PEOPLE)
 
@@ -744,6 +772,8 @@ def build_lineup():
             pose = "sit" if c["faction"] == "hostage" else "stand"
             if pose == "sit":
                 place("plastic_monobloc_chair_01", origin + Vector((x, y, 0)), -90, 1.0, col=COL_LINE)
+            if pose == "stand" and place_character(c["id"], origin + Vector((x, y, 0)), 90, COL_LINE):
+                continue
             human("Line_" + c["id"], origin + Vector((x, y, 0)), 90, pose, c, COL_LINE)
     for k, (dx, dy, e) in enumerate([(-6, -8, 700), (6, -8, 700), (0, 4, 500)]):
         ld = bpy.data.lights.new("LineLight%d" % k, "AREA"); ld.energy = e; ld.size = 4
