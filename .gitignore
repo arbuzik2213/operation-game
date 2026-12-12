@@ -9,3 +9,4 @@ Unreal/OperationGame/DerivedDataCache/
 Unreal/OperationGame/.vs/
 Unreal/OperationGame/*.sln
 Audio/_raw/
+__pycache__/
